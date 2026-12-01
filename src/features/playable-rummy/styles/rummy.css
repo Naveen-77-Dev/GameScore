@@ -1,0 +1,6016 @@
+/* GameScore Playable Rummy - premium emerald and gold theme */
+
+
+
+.rummy-home {
+
+  --rummy-emerald: #064e3b;
+
+  --rummy-emerald-dark: #022c22;
+
+  --rummy-emerald-light: #0f766e;
+
+  --rummy-gold: #d6ad55;
+
+  --rummy-gold-light: #f4df9b;
+
+  --rummy-ivory: #fffdf5;
+
+  --rummy-muted: #b8c9c0;
+
+
+
+  min-height: 100vh;
+
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 24px;
+
+  color: var(--rummy-ivory);
+
+  background:
+
+    radial-gradient(ellipse at 50% 35%, rgba(16, 110, 79, 0.42), transparent 55%),
+
+    linear-gradient(135deg, var(--rummy-emerald-dark), #031b17 55%, #061f19);
+
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+}
+
+
+
+.rummy-home *,
+
+.rummy-home *::before,
+
+.rummy-home *::after {
+
+  box-sizing: border-box;
+
+}
+
+
+
+.rummy-home-header {
+
+  width: min(1180px, 100%);
+
+  margin: 0 auto;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 16px;
+
+}
+
+
+
+.rummy-back-button,
+
+.rummy-wallet-preview {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 9px;
+
+  min-height: 42px;
+
+  padding: 10px 15px;
+
+  border: 1px solid rgba(244, 223, 155, 0.28);
+
+  border-radius: 12px;
+
+  color: var(--rummy-ivory);
+
+  background: rgba(255, 255, 255, 0.06);
+
+  font: inherit;
+
+}
+
+
+
+.rummy-back-button {
+
+  cursor: pointer;
+
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+
+}
+
+
+
+.rummy-back-button:hover {
+
+  background: rgba(255, 255, 255, 0.12);
+
+  border-color: var(--rummy-gold);
+
+  transform: translateX(-2px);
+
+}
+
+
+
+.rummy-wallet-preview {
+
+  color: var(--rummy-gold-light);
+
+  font-weight: 700;
+
+}
+
+
+
+.rummy-home-content {
+
+  width: min(900px, 100%);
+
+  margin: clamp(55px, 10vh, 105px) auto 40px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  text-align: center;
+
+}
+
+
+
+.rummy-brand {
+
+  margin-bottom: 48px;
+
+}
+
+
+
+.rummy-logo {
+
+  width: 78px;
+
+  height: 78px;
+
+  margin: 0 auto 18px;
+
+  display: grid;
+
+  place-items: center;
+
+  color: var(--rummy-gold-light);
+
+  border: 1px solid rgba(244, 223, 155, 0.7);
+
+  border-radius: 24px;
+
+  background: linear-gradient(145deg, rgba(214, 173, 85, 0.2), rgba(255, 255, 255, 0.04));
+
+  box-shadow: 0 12px 45px rgba(0, 0, 0, 0.25), inset 0 0 20px rgba(214, 173, 85, 0.08);
+
+}
+
+
+
+.rummy-brand h1 {
+
+  margin: 0;
+
+  color: var(--rummy-ivory);
+
+  font-size: clamp(2rem, 5vw, 3.4rem);
+
+  font-weight: 800;
+
+  letter-spacing: -0.045em;
+
+}
+
+
+
+.rummy-brand p {
+
+  margin: 12px 0 0;
+
+  color: var(--rummy-muted);
+
+  font-size: clamp(0.95rem, 2vw, 1.08rem);
+
+  letter-spacing: 0.02em;
+
+}
+
+
+
+.rummy-home-content > h2 {
+
+  margin: 0 0 22px;
+
+  color: var(--rummy-gold-light);
+
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+
+  font-weight: 700;
+
+}
+
+
+
+.rummy-mode-container {
+
+  width: 100%;
+
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 18px;
+
+}
+
+
+
+.rummy-mode-card {
+
+  min-height: 225px;
+
+  padding: 28px 22px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border: 1px solid rgba(244, 223, 155, 0.22);
+
+  border-radius: 20px;
+
+  color: var(--rummy-ivory);
+
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035));
+
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+
+  font: inherit;
+
+  cursor: pointer;
+
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+
+}
+
+
+
+.rummy-mode-card:hover {
+
+  transform: translateY(-4px);
+
+  border-color: rgba(244, 223, 155, 0.7);
+
+  background: linear-gradient(145deg, rgba(214, 173, 85, 0.15), rgba(255, 255, 255, 0.055));
+
+}
+
+
+
+.rummy-mode-card.selected {
+
+  border: 2px solid var(--rummy-gold);
+
+  background: linear-gradient(145deg, rgba(214, 173, 85, 0.2), rgba(15, 118, 110, 0.18));
+
+  box-shadow: 0 0 0 4px rgba(214, 173, 85, 0.09), 0 18px 45px rgba(0, 0, 0, 0.22);
+
+}
+
+
+
+.rummy-mode-card > svg {
+
+  margin-bottom: 15px;
+
+  color: var(--rummy-gold-light);
+
+}
+
+
+
+.rummy-mode-card h3 {
+
+  margin: 0;
+
+  font-size: 1.18rem;
+
+  font-weight: 750;
+
+}
+
+
+
+.rummy-mode-card p {
+
+  max-width: 260px;
+
+  margin: 9px 0 15px;
+
+  color: var(--rummy-muted);
+
+  font-size: 0.94rem;
+
+  line-height: 1.5;
+
+}
+
+
+
+.rummy-mode-card span {
+
+  padding: 6px 11px;
+
+  border: 1px solid rgba(244, 223, 155, 0.22);
+
+  border-radius: 999px;
+
+  color: var(--rummy-gold-light);
+
+  background: rgba(0, 0, 0, 0.12);
+
+  font-size: 0.78rem;
+
+  font-weight: 700;
+
+  letter-spacing: 0.04em;
+
+}
+
+
+
+.rummy-continue-button {
+
+  width: min(320px, 100%);
+
+  min-height: 52px;
+
+  margin-top: 28px;
+
+  padding: 13px 24px;
+
+  border: 1px solid #f4df9b;
+
+  border-radius: 13px;
+
+  color: #17251c;
+
+  background: linear-gradient(135deg, #f4df9b, #c99a3c);
+
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+
+  font: inherit;
+
+  font-size: 1rem;
+
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition: transform 160ms ease, filter 160ms ease, opacity 160ms ease;
+
+}
+
+
+
+.rummy-continue-button:not(:disabled):hover {
+
+  transform: translateY(-2px);
+
+  filter: brightness(1.06);
+
+}
+
+
+
+.rummy-continue-button:disabled {
+
+  opacity: 0.4;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+
+}
+
+
+
+.rummy-home-footer {
+
+  margin: 32px 0 0;
+
+  color: rgba(184, 201, 192, 0.75);
+
+  font-size: 0.82rem;
+
+  letter-spacing: 0.035em;
+
+}
+
+
+
+.rummy-home button:focus-visible {
+
+  outline: 3px solid var(--rummy-gold-light);
+
+  outline-offset: 3px;
+
+}
+
+
+
+@media (max-width: 640px) {
+
+  .rummy-home {
+
+    padding: 16px;
+
+  }
+
+
+
+  .rummy-home-content {
+
+    margin-top: 62px;
+
+  }
+
+
+
+  .rummy-brand {
+
+    margin-bottom: 38px;
+
+  }
+
+
+
+  .rummy-mode-container {
+
+    grid-template-columns: 1fr;
+
+    gap: 13px;
+
+  }
+
+
+
+  .rummy-mode-card {
+
+    min-height: 190px;
+
+    padding: 23px 18px;
+
+  }
+
+
+
+  .rummy-home-footer {
+
+    max-width: 290px;
+
+    line-height: 1.6;
+
+  }
+
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+
+  .rummy-home *,
+
+  .rummy-home *::before,
+
+  .rummy-home *::after {
+
+    scroll-behavior: auto !important;
+
+    transition-duration: 0.01ms !important;
+
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+  }
+
+}
+
+
+
+/* Rummy Lobby */
+
+
+
+.rummy-lobby-form {
+
+  width: 100%;
+
+  max-width: 520px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 18px;
+
+  text-align: left;
+
+}
+
+
+
+.rummy-lobby-form label {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 9px;
+
+  color: #f4df9b;
+
+  font-size: 0.95rem;
+
+  font-weight: 700;
+
+}
+
+
+
+.rummy-lobby-form input,
+
+.rummy-lobby-form select {
+
+  width: 100%;
+
+  min-height: 48px;
+
+  padding: 12px 14px;
+
+  border: 1px solid rgba(244, 223, 155, 0.3);
+
+  border-radius: 11px;
+
+  outline: none;
+
+  color: #fffdf5;
+
+  background: #073c30;
+
+  font: inherit;
+
+  font-size: 0.95rem;
+
+}
+
+
+
+.rummy-lobby-form input:focus,
+
+.rummy-lobby-form select:focus {
+
+  border-color: #f4df9b;
+
+  box-shadow: 0 0 0 3px rgba(214, 173, 85, 0.15);
+
+}
+
+
+
+.rummy-lobby-form select option {
+
+  color: #fffdf5;
+
+  background: #073c30;
+
+}
+
+
+
+.rummy-lobby-summary {
+
+  width: 100%;
+
+  max-width: 520px;
+
+  margin-top: 24px;
+
+  padding: 20px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 16px;
+
+  border: 1px solid rgba(244, 223, 155, 0.4);
+
+  border-radius: 16px;
+
+  color: #f4df9b;
+
+  background: rgba(214, 173, 85, 0.1);
+
+}
+
+
+
+.rummy-lobby-summary strong {
+
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 0.95rem;
+
+}
+
+
+
+.rummy-lobby-summary p {
+
+  margin: 0;
+
+  color: #fffdf5;
+
+  font-size: 1.35rem;
+
+  font-weight: 800;
+
+}
+
+
+
+.rummy-lobby-form input::placeholder {
+
+  color: #a8bdb3;
+
+}
+
+
+
+@media (max-width: 640px) {
+
+  .rummy-lobby-form {
+
+    gap: 15px;
+
+  }
+
+
+
+  .rummy-lobby-summary {
+
+    padding: 16px;
+
+  }
+
+}
+
+
+
+/* Wallet onboarding */
+
+
+
+.rummy-wallet-screen {
+
+  min-height: 100vh;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 24px;
+
+  background:
+
+    radial-gradient(circle at top, rgba(212, 175, 55, 0.12), transparent 40%),
+
+    #061c16;
+
+  color: #f8f4e8;
+
+}
+
+
+
+.rummy-wallet-card {
+
+  width: 100%;
+
+  max-width: 480px;
+
+  padding: 38px 30px;
+
+  text-align: center;
+
+  border: 1px solid rgba(212, 175, 55, 0.45);
+
+  border-radius: 24px;
+
+  background: linear-gradient(145deg, #103c2d, #09251d);
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+
+}
+
+
+
+.rummy-wallet-icon {
+
+  width: 76px;
+
+  height: 76px;
+
+  margin: 0 auto 20px;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 50%;
+
+  color: #e8c45b;
+
+  background: rgba(212, 175, 55, 0.13);
+
+  border: 1px solid rgba(212, 175, 55, 0.4);
+
+}
+
+
+
+.rummy-wallet-tag {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  color: #e8c45b;
+
+  font-size: 13px;
+
+  font-weight: 700;
+
+  letter-spacing: 1px;
+
+  text-transform: uppercase;
+
+}
+
+
+
+.rummy-wallet-card h1 {
+
+  margin: 18px 0 10px;
+
+  font-size: clamp(25px, 5vw, 34px);
+
+}
+
+
+
+.rummy-wallet-description {
+
+  color: #c3d2ca;
+
+  line-height: 1.6;
+
+}
+
+
+
+.rummy-welcome-coins {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 17px;
+
+  margin: 28px 0;
+
+  padding: 22px;
+
+  border: 1px solid rgba(232, 196, 91, 0.5);
+
+  border-radius: 18px;
+
+  background: rgba(212, 175, 55, 0.1);
+
+  color: #e8c45b;
+
+}
+
+
+
+.rummy-welcome-coins div {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+}
+
+
+
+.rummy-welcome-coins strong {
+
+  font-size: 34px;
+
+  line-height: 1.1;
+
+}
+
+
+
+.rummy-welcome-coins span {
+
+  margin-top: 5px;
+
+  color: #f5e8bd;
+
+  font-size: 13px;
+
+}
+
+
+
+.rummy-wallet-info {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 17px;
+
+  text-align: left;
+
+  border-radius: 14px;
+
+  background: rgba(255, 255, 255, 0.06);
+
+}
+
+
+
+.rummy-wallet-info-icon {
+
+  color: #e8c45b;
+
+}
+
+
+
+.rummy-wallet-info strong {
+
+  color: #f8f4e8;
+
+}
+
+
+
+.rummy-wallet-info p {
+
+  margin: 5px 0 0;
+
+  color: #c3d2ca;
+
+  font-size: 13px;
+
+}
+
+
+
+.rummy-wallet-details-button {
+
+  margin: 20px 0;
+
+  padding: 8px;
+
+  border: none;
+
+  background: transparent;
+
+  color: #e8c45b;
+
+  cursor: pointer;
+
+}
+
+
+
+.rummy-wallet-details {
+
+  padding: 14px;
+
+  margin-bottom: 18px;
+
+  text-align: left;
+
+  border-radius: 12px;
+
+  background: rgba(0, 0, 0, 0.18);
+
+}
+
+
+
+.rummy-wallet-details p {
+
+  margin: 8px 0;
+
+  color: #d5e0d9;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+}
+
+
+
+.rummy-wallet-card .rummy-continue-button {
+
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+}
+
+
+
+.rummy-wallet-note {
+
+  margin: 18px 0 0;
+
+  color: #9eb5a8;
+
+  font-size: 11px;
+
+}
+
+
+
+@media (max-width: 480px) {
+
+  .rummy-wallet-card {
+
+    padding: 30px 20px;
+
+  }
+
+}
+
+
+
+.rummy-wallet-message {
+
+  margin: 12px 0;
+
+  color: #e8c45b;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+}
+
+
+
+.rummy-wallet-card button:disabled {
+
+  opacity: 0.55;
+
+  cursor: not-allowed;
+
+}
+
+
+
+/* =========================================
+
+   GAMESCORE PROFILE SCREEN
+
+========================================= */
+
+
+
+.rummy-profile-screen {
+
+  min-height: 100vh;
+
+  width: 100%;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  padding: 35px 20px;
+
+  box-sizing: border-box;
+
+  background:
+
+    radial-gradient(circle at top, rgba(26, 105, 72, 0.2), transparent 55%),
+
+    #06271e;
+
+  color: #f8f5e9;
+
+}
+
+
+
+.rummy-profile-card {
+
+  position: relative;
+
+  width: 100%;
+
+  max-width: 560px;
+
+  padding: 38px;
+
+  border: 1px solid rgba(207, 174, 83, 0.3);
+
+  border-radius: 24px;
+
+  background: linear-gradient(145deg, #0c382a, #08291f);
+
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.25);
+
+  box-sizing: border-box;
+
+}
+
+
+
+.rummy-profile-back {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 9px 13px;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  border-radius: 9px;
+
+  background: transparent;
+
+  color: #d8e6dc;
+
+  cursor: pointer;
+
+}
+
+
+
+.rummy-profile-heading {
+
+  text-align: center;
+
+  margin: 25px 0 35px;
+
+}
+
+
+
+.rummy-profile-main-avatar {
+
+  width: 76px;
+
+  height: 76px;
+
+  display: grid;
+
+  place-items: center;
+
+  margin: 0 auto 18px;
+
+  border: 2px solid #d5b45b;
+
+  border-radius: 50%;
+
+  background: rgba(213, 180, 91, 0.12);
+
+  font-size: 38px;
+
+}
+
+
+
+.rummy-profile-heading h1 {
+
+  margin: 0 0 10px;
+
+  font-size: clamp(27px, 5vw, 36px);
+
+  color: #f8f5e9;
+
+}
+
+
+
+.rummy-profile-heading p {
+
+  margin: 0;
+
+  color: #b9d2c7;
+
+  font-size: 16px;
+
+}
+
+
+
+.rummy-avatar-section {
+
+  text-align: center;
+
+  margin-bottom: 30px;
+
+}
+
+
+
+.rummy-avatar-section h2 {
+
+  margin-bottom: 20px;
+
+  font-size: 22px;
+
+  color: #f8f5e9;
+
+}
+
+
+
+.rummy-avatar-grid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 20px 0;
+}
+
+
+
+.rummy-avatar-option {
+  width: 55px;
+  height: 55px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+
+
+.rummy-avatar-option:hover {
+  transform: scale(1.3);
+  border-color: rgba(66, 199, 122, 0.55);
+  background: rgba(66, 199, 122, 0.10);
+}
+
+
+
+.rummy-avatar-option.selected {
+  transform: scale(1.2);
+  border: 2px solid #42c77a;
+  background: rgba(66, 199, 122, 0.12);
+  box-shadow: 0 0 15px rgba(66, 199, 122, 0.22);
+}
+
+.rummy-avatar-option.selected:hover {
+  transform: scale(1.35);
+}
+
+
+
+.rummy-profile-field {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  margin-bottom: 22px;
+
+}
+
+
+
+.rummy-profile-field label {
+
+  min-width: 105px;
+
+  color: #f8f5e9;
+
+  font-weight: 600;
+
+}
+
+
+
+.rummy-profile-field input {
+
+  flex: 1;
+
+  min-width: 0;
+
+  height: 46px;
+
+  padding: 0 14px;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  border-radius: 10px;
+
+  outline: none;
+
+  background: rgba(0, 0, 0, 0.15);
+
+  color: #ffffff;
+
+  font-size: 15px;
+
+  box-sizing: border-box;
+
+}
+
+
+
+.rummy-profile-field input:focus {
+
+  border-color: #42c77a;
+
+  box-shadow: 0 0 0 3px rgba(66, 199, 122, 0.12);
+
+}
+
+
+
+.rummy-profile-field input::placeholder {
+
+  color: #8ca99b;
+
+}
+
+
+
+.rummy-guest-option {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  margin: 20px 0 24px;
+
+  color: #dcebe2;
+
+  font-size: 15px;
+
+}
+
+
+
+.rummy-guest-option svg {
+
+  flex-shrink: 0;
+
+  color: #42c77a;
+
+}
+
+
+
+.rummy-profile-continue {
+
+  width: 100%;
+
+}
+
+
+
+.rummy-profile-continue:disabled {
+
+  opacity: 0.45;
+
+  cursor: not-allowed;
+
+}
+
+
+
+.rummy-profile-note {
+
+  margin: 16px 0 0;
+
+  text-align: center;
+
+  color: #91b2a1;
+
+  font-size: 12px;
+
+}
+
+
+
+
+
+/* =========================================
+
+   GAMESCORE TUTORIAL SCREEN
+
+========================================= */
+
+
+
+.rummy-tutorial-screen {
+
+  min-height: 100vh;
+
+  width: 100%;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: flex-start;
+
+  padding: 45px 22px;
+
+  box-sizing: border-box;
+
+  background:
+
+    radial-gradient(circle at top right, rgba(24, 105, 73, 0.18), transparent 45%),
+
+    #06271e;
+
+  color: #f8f5e9;
+
+}
+
+
+
+.rummy-tutorial-container {
+
+  width: 100%;
+
+  max-width: 850px;
+
+  margin: 0 auto;
+
+}
+
+
+
+.rummy-tutorial-header {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 17px;
+
+  margin-bottom: 30px;
+
+}
+
+
+
+.rummy-tutorial-heading-icon {
+
+  width: 54px;
+
+  height: 54px;
+
+  flex-shrink: 0;
+
+  display: grid;
+
+  place-items: center;
+
+  border: 1px solid rgba(213, 180, 91, 0.4);
+
+  border-radius: 15px;
+
+  background: rgba(213, 180, 91, 0.12);
+
+  color: #e2c36d;
+
+}
+
+
+
+.rummy-tutorial-eyebrow {
+
+  color: #d5b45b;
+
+  font-size: 11px;
+
+  font-weight: 700;
+
+  letter-spacing: 2px;
+
+}
+
+
+
+.rummy-tutorial-header h1 {
+
+  margin: 5px 0 7px;
+
+  font-size: clamp(25px, 4vw, 34px);
+
+  color: #ffffff;
+
+}
+
+
+
+.rummy-tutorial-header p {
+
+  margin: 0;
+
+  color: #b8d0c5;
+
+  font-size: 14px;
+
+}
+
+
+
+.rummy-tutorial-progress {
+
+  margin-bottom: 25px;
+
+}
+
+
+
+.rummy-tutorial-progress-label {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  margin-bottom: 9px;
+
+  color: #c5d9cf;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+}
+
+
+
+.rummy-tutorial-progress-track {
+
+  height: 7px;
+
+  overflow: hidden;
+
+  border-radius: 20px;
+
+  background: rgba(255, 255, 255, 0.12);
+
+}
+
+
+
+.rummy-tutorial-progress-fill {
+
+  height: 100%;
+
+  border-radius: 20px;
+
+  background: linear-gradient(90deg, #28a966, #66d99a);
+
+  transition: width 0.3s ease;
+
+}
+
+
+
+.rummy-lesson-card {
+
+  padding: 30px;
+
+  border: 1px solid rgba(213, 180, 91, 0.25);
+
+  border-radius: 20px;
+
+  background: linear-gradient(145deg, #0c382a, #092b21);
+
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+
+}
+
+
+
+.rummy-lesson-number {
+
+  width: 48px;
+
+  height: 48px;
+
+  display: grid;
+
+  place-items: center;
+
+  margin-bottom: 18px;
+
+  border-radius: 13px;
+
+  background: rgba(213, 180, 91, 0.12);
+
+  color: #e4c46b;
+
+}
+
+
+
+.rummy-lesson-subtitle {
+
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #d5b45b;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+}
+
+
+
+.rummy-lesson-card h2 {
+
+  margin: 0 0 24px;
+
+  color: #ffffff;
+
+  font-size: clamp(21px, 3vw, 27px);
+
+  line-height: 1.3;
+
+}
+
+
+
+.rummy-lesson-points {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 17px;
+
+  padding: 0;
+
+  margin: 0;
+
+  list-style: none;
+
+}
+
+
+
+.rummy-lesson-points li {
+
+  display: grid;
+
+  grid-template-columns: 23px minmax(0, 1fr);
+
+  align-items: start;
+
+  column-gap: 13px;
+
+  margin: 0;
+
+  padding: 0;
+
+  color: #d9e8df;
+
+  font-size: 15px;
+
+  line-height: 1.65;
+
+}
+
+
+
+.rummy-lesson-check {
+
+  display: block;
+
+  margin-top: 2px;
+
+  color: #42c77a;
+
+  flex-shrink: 0;
+
+}
+
+
+
+.rummy-tutorial-controls {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 15px;
+
+  margin-top: 25px;
+
+}
+
+
+
+.rummy-tutorial-previous,
+
+.rummy-tutorial-next {
+
+  min-height: 48px;
+
+  display: inline-flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 9px;
+
+  padding: 0 22px;
+
+  border-radius: 11px;
+
+  font-size: 14px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+
+
+.rummy-tutorial-previous {
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  background: rgba(255, 255, 255, 0.05);
+
+  color: #d6e3dc;
+
+}
+
+
+
+.rummy-tutorial-previous:hover {
+
+  background: rgba(255, 255, 255, 0.12);
+
+}
+
+
+
+.rummy-tutorial-next {
+
+  min-width: 190px;
+
+  border: 1px solid #e3c56d;
+
+  background: linear-gradient(110deg, #f1d98c, #cda344);
+
+  color: #10271d;
+
+}
+
+
+
+.rummy-tutorial-next:hover {
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 7px 20px rgba(213, 180, 91, 0.2);
+
+}
+
+
+
+
+
+/* =========================================
+
+   RESPONSIVE LAYOUT
+
+========================================= */
+
+
+
+@media (max-width: 600px) {
+
+  .rummy-profile-screen,
+
+  .rummy-tutorial-screen {
+
+    padding: 20px 14px;
+
+  }
+
+
+
+  .rummy-profile-card {
+
+    padding: 25px 18px;
+
+  }
+
+
+
+  .rummy-profile-field {
+
+    align-items: stretch;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+  }
+
+
+
+  .rummy-profile-field label {
+
+    min-width: 0;
+
+  }
+
+
+
+  .rummy-avatar-grid {
+
+    gap: 9px;
+
+  }
+
+
+
+  .rummy-avatar-option {
+    width: 48px;
+    height: 48px;
+    font-size: 29px;
+  }
+
+
+
+  .rummy-tutorial-header {
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+  }
+
+
+
+  .rummy-tutorial-heading-icon {
+
+    width: 43px;
+
+    height: 43px;
+
+  }
+
+
+
+  .rummy-lesson-card {
+
+    padding: 22px 17px;
+
+  }
+
+
+
+  .rummy-lesson-points {
+
+    gap: 14px;
+
+  }
+
+
+
+  .rummy-lesson-points li {
+
+    font-size: 14px;
+
+    column-gap: 10px;
+
+  }
+
+
+
+  .rummy-tutorial-controls {
+
+    gap: 10px;
+
+  }
+
+
+
+  .rummy-tutorial-previous,
+
+  .rummy-tutorial-next {
+
+    min-height: 46px;
+
+    padding: 0 12px;
+
+    font-size: 12px;
+
+  }
+
+
+
+  .rummy-tutorial-next {
+
+    min-width: 0;
+
+    flex: 1;
+
+  }
+
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+
+  .rummy-avatar-option,
+
+  .rummy-tutorial-progress-fill,
+
+  .rummy-tutorial-next {
+
+    transition: none;
+
+  }
+
+}
+
+
+
+/* =========================================
+
+   AVATAR EMOJI - CLEAN FLOATING DESIGN
+
+========================================= */
+
+
+
+.rummy-avatar-grid {
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 18px;
+
+  margin: 20px 0;
+
+}
+
+
+
+.rummy-avatar-option {
+
+  width: 55px;
+
+  height: 55px;
+
+  padding: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+
+
+  background: transparent !important;
+
+  border: 2px solid transparent !important;
+
+  border-radius: 50%;
+
+
+
+  font-size: 34px;
+
+  line-height: 1;
+
+  cursor: pointer;
+
+
+
+  box-shadow: none !important;
+
+  outline: none;
+
+  transition:
+
+    transform 0.25s ease,
+
+    border-color 0.25s ease,
+
+    background 0.25s ease;
+
+}
+
+
+
+/* Enlarge on hover */
+
+.rummy-avatar-option:hover {
+
+  transform: scale(1.3);
+
+  background: rgba(66, 199, 122, 0.10) !important;
+
+  border-color: rgba(66, 199, 122, 0.55) !important;
+
+}
+
+
+
+/* Selected avatar */
+
+.rummy-avatar-option.selected {
+
+  transform: scale(1.2);
+
+  background: rgba(66, 199, 122, 0.12) !important;
+
+  border: 2px solid #42c77a !important;
+
+  box-shadow: 0 0 15px rgba(66, 199, 122, 0.22) !important;
+
+}
+
+
+
+/* Keep selected avatar enlarged while hovering */
+
+.rummy-avatar-option.selected:hover {
+
+  transform: scale(1.35);
+
+}
+
+
+
+/* =========================================
+
+   GREEN GUEST PROFILE TICK
+
+========================================= */
+
+
+
+.rummy-guest-option svg {
+
+  color: #42c77a !important;
+
+  stroke: #42c77a !important;
+
+  stroke-width: 2.5px;
+
+  flex-shrink: 0;
+
+}
+
+
+
+/* Green tick on tutorial lesson points */
+
+.rummy-lesson-check {
+
+  color: #42c77a !important;
+
+  stroke: #42c77a !important;
+
+  stroke-width: 2.5px;
+
+  flex-shrink: 0;
+
+}
+
+
+/* Explicit green confirmation ticks */
+.rummy-guest-option svg,
+.rummy-lesson-check {
+  color: #42c77a !important;
+  stroke: #42c77a !important;
+  fill: none;
+  stroke-width: 2.5px;
+  flex-shrink: 0;
+}
+
+.rummy-lesson-check {
+  display: block;
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rummy-avatar-option {
+    transition: none;
+  }
+}
+
+
+/* -------------------------------------------------------
+   GLOBAL LIGHT THEME OVERRIDES FOR ALL PLAYABLE RUMMY
+   Screens. These selectors apply to home, lobby, profile,
+   tutorial, wallet and future table components.
+------------------------------------------------------- */
+
+:root[data-theme="light"] .rummy-home {
+  color: #173324;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(190, 224, 201, .62), transparent 58%),
+    linear-gradient(135deg, #f3f8f4, #e7f1e9 55%, #f7faf7);
+  --rummy-ivory: #173324;
+  --rummy-muted: #647b6c;
+  --rummy-emerald: #16834b;
+  --rummy-emerald-dark: #e6f1e9;
+  --rummy-emerald-light: #16834b;
+  --rummy-gold: #a87920;
+  --rummy-gold-light: #8b651b;
+}
+
+:root[data-theme="light"] .rummy-home h1,
+:root[data-theme="light"] .rummy-home h2,
+:root[data-theme="light"] .rummy-home h3,
+:root[data-theme="light"] .rummy-home h4,
+:root[data-theme="light"] .rummy-home p,
+:root[data-theme="light"] .rummy-home label,
+:root[data-theme="light"] .rummy-home strong,
+:root[data-theme="light"] .rummy-home span {
+  color: inherit;
+}
+
+:root[data-theme="light"] .rummy-brand h1,
+:root[data-theme="light"] .rummy-home-content > h2 {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-brand p,
+:root[data-theme="light"] .rummy-home-footer {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-mode-card {
+  color: #173324;
+  background: linear-gradient(145deg, #ffffff, #edf5ef);
+  border-color: #cbdccf;
+  box-shadow: 0 12px 30px rgba(27, 75, 43, .08);
+}
+
+:root[data-theme="light"] .rummy-mode-card p {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-mode-card span {
+  color: #8b651b;
+  background: #fbf5e7;
+  border-color: #e4d3a8;
+}
+
+:root[data-theme="light"] .rummy-mode-card.selected,
+:root[data-theme="light"] .rummy-mode-card:hover {
+  border-color: #a87920;
+  background: linear-gradient(145deg, #fffdf6, #e8f4eb);
+}
+
+:root[data-theme="light"] .rummy-back-button,
+:root[data-theme="light"] .rummy-wallet-preview {
+  color: #315a40;
+  background: rgba(255, 255, 255, .82);
+  border-color: #cbdccf;
+}
+
+:root[data-theme="light"] .rummy-lobby-form label {
+  color: #8b651b;
+}
+
+:root[data-theme="light"] .rummy-lobby-form input,
+:root[data-theme="light"] .rummy-lobby-form select {
+  color: #173324;
+  background: #ffffff;
+  border-color: #cbdccf;
+}
+
+:root[data-theme="light"] .rummy-lobby-form select option {
+  color: #173324;
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .rummy-lobby-summary {
+  color: #8b651b;
+  background: #fbf5e7;
+  border-color: #e4d3a8;
+}
+
+:root[data-theme="light"] .rummy-lobby-summary p {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-wallet-screen {
+  color: #173324;
+  background:
+    radial-gradient(circle at top, rgba(212, 175, 55, .12), transparent 40%),
+    #f3f8f4;
+}
+
+:root[data-theme="light"] .rummy-wallet-card {
+  color: #173324;
+  background: linear-gradient(145deg, #ffffff, #edf5ef);
+  border-color: #d9c58e;
+  box-shadow: 0 20px 60px rgba(27, 75, 43, .12);
+}
+
+:root[data-theme="light"] .rummy-wallet-card h1,
+:root[data-theme="light"] .rummy-wallet-info strong {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-wallet-description,
+:root[data-theme="light"] .rummy-wallet-info p,
+:root[data-theme="light"] .rummy-wallet-details p {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-wallet-info {
+  background: #edf5ef;
+}
+
+:root[data-theme="light"] .rummy-wallet-details {
+  background: #f2f6f3;
+}
+
+/* Keep common reusable Rummy surfaces theme-aware. */
+:root[data-theme="light"] .rummy-panel,
+:root[data-theme="light"] .rummy-card,
+:root[data-theme="light"] .guest-profile-card,
+:root[data-theme="light"] .tutorial-card,
+:root[data-theme="light"] .wallet-panel,
+:root[data-theme="light"] .rummy-lobby-card {
+  color: #173324;
+  background-color: #ffffff;
+  border-color: #cbdccf;
+}
+
+:root[data-theme="light"] .rummy-home input,
+:root[data-theme="light"] .rummy-home select,
+:root[data-theme="light"] .rummy-home textarea {
+  color: #173324;
+  background-color: #ffffff;
+  border-color: #cbdccf;
+}
+/* =========================================
+   GAMESCORE PREMIUM WALLET BUTTON
+========================================= */
+
+.rummy-home-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.rummy-wallet-wrapper {
+  position: relative;
+  z-index: 100;
+}
+
+.rummy-wallet-trigger {
+  min-width: 125px;
+  min-height: 46px;
+  padding: 8px 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(244, 223, 155, 0.55);
+  border-radius: 13px;
+  color: #f8e6ad;
+  background: linear-gradient(135deg, #174d37, #092d22);
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  font: inherit;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.rummy-wallet-trigger:hover,
+.rummy-wallet-trigger.active {
+  transform: translateY(-2px);
+  border-color: #f4df9b;
+  background: linear-gradient(135deg, #226846, #10422f);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.rummy-wallet-trigger-icon {
+  display: grid;
+  place-items: center;
+  color: #f4d477;
+}
+
+.rummy-wallet-trigger-balance {
+  color: #fff5d7;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.rummy-wallet-trigger-label {
+  color: #d7bc72;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* =========================================
+   WALLET POPUP
+========================================= */
+
+.rummy-wallet-popup {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 9999;
+  width: 365px;
+  max-width: calc(100vw - 28px);
+  max-height: min(620px, calc(100vh - 100px));
+  overflow-y: auto;
+  padding: 19px;
+  border: 1px solid rgba(214, 173, 85, 0.45);
+  border-radius: 19px;
+  color: #f8f5e9;
+  background: linear-gradient(145deg, #103c2d, #071f18);
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: walletPopupIn 180ms ease-out;
+}
+
+@keyframes walletPopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rummy-wallet-popup-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.rummy-wallet-popup-eyebrow {
+  color: #d6b65f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.rummy-wallet-popup-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0 0;
+  color: #fff6dc;
+  font-size: 19px;
+}
+
+.rummy-wallet-popup-header h3 svg {
+  color: #e8c45b;
+}
+
+.rummy-wallet-close {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  color: #d8e6dc;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+}
+
+.rummy-wallet-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+/* Balance */
+
+.rummy-wallet-balance-card {
+  padding: 17px;
+  border: 1px solid rgba(244, 223, 155, 0.35);
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at top right, rgba(244, 223, 155, 0.15), transparent 55%),
+    linear-gradient(135deg, #18543b, #0b3023);
+}
+
+.rummy-wallet-balance-card > span {
+  color: #d6c58e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.rummy-wallet-balance-value {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 10px 0 5px;
+  color: #f4d477;
+}
+
+.rummy-wallet-balance-value strong {
+  color: #fff5d7;
+  font-size: 31px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.rummy-wallet-balance-card small {
+  color: #b9d4c4;
+  font-size: 11px;
+}
+
+/* Daily bonus */
+
+.rummy-wallet-bonus-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+  padding: 13px 11px;
+  border: 1px solid rgba(214, 173, 85, 0.25);
+  border-radius: 13px;
+  background: rgba(214, 173, 85, 0.08);
+}
+
+.rummy-wallet-bonus-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #f0d17b;
+  background: rgba(214, 173, 85, 0.14);
+}
+
+.rummy-wallet-bonus-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rummy-wallet-bonus-info strong {
+  color: #f8e9bd;
+  font-size: 12px;
+}
+
+.rummy-wallet-bonus-info span {
+  color: #b9cfc2;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.rummy-daily-claim-button {
+  padding: 8px 12px;
+  border: 1px solid #e7c86f;
+  border-radius: 9px;
+  color: #183324;
+  background: linear-gradient(135deg, #f4df9b, #c99a3c);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rummy-daily-claim-button:disabled {
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #9fb4a8;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: not-allowed;
+}
+
+.rummy-wallet-popup-message {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: 9px;
+  color: #f3d98e;
+  background: rgba(214, 173, 85, 0.1);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Transaction history */
+
+.rummy-wallet-history {
+  margin-top: 19px;
+}
+
+.rummy-wallet-history-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 11px;
+  color: #e7d49d;
+  font-size: 12px;
+}
+
+.rummy-wallet-transactions {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rummy-wallet-transaction {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.rummy-transaction-icon {
+  width: 31px;
+  height: 31px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: #e8c45b;
+  background: rgba(214, 173, 85, 0.1);
+}
+
+.rummy-transaction-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rummy-transaction-info strong {
+  overflow: hidden;
+  color: #f1f4e9;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rummy-transaction-info span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #9db6a8;
+  font-size: 9px;
+}
+
+.rummy-transaction-credit {
+  color: #70d69b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rummy-transaction-debit {
+  color: #f18d82;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rummy-wallet-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 10px;
+  color: #91ad9d;
+  text-align: center;
+}
+
+.rummy-wallet-empty p {
+  margin: 9px 0 4px;
+  color: #e0e9df;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rummy-wallet-empty span {
+  font-size: 10px;
+}
+
+/* Footer */
+
+.rummy-wallet-popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 10px;
+}
+
+.rummy-wallet-popup-footer span {
+  color: #a8c0b2;
+}
+
+.rummy-wallet-popup-footer strong {
+  color: #e7ce83;
+  text-align: right;
+}
+
+/* Light theme */
+
+:root[data-theme="light"] .rummy-wallet-trigger {
+  color: #76571c;
+  background: linear-gradient(135deg, #fff9e8, #f0dfad);
+  border-color: #d6b65f;
+  box-shadow: 0 5px 16px rgba(63, 74, 49, 0.12);
+}
+
+:root[data-theme="light"] .rummy-wallet-trigger-balance {
+  color: #493817;
+}
+
+:root[data-theme="light"] .rummy-wallet-popup {
+  color: #173324;
+  background: linear-gradient(145deg, #ffffff, #f0f6f0);
+  border-color: #d8c58e;
+  box-shadow: 0 20px 50px rgba(25, 60, 38, 0.2);
+}
+
+:root[data-theme="light"] .rummy-wallet-popup-header h3 {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-wallet-close {
+  color: #315a40;
+  background: #edf4ee;
+  border-color: #d4e1d6;
+}
+
+:root[data-theme="light"] .rummy-wallet-balance-card {
+  background: linear-gradient(135deg, #e4f1e6, #d4e8d8);
+  border-color: #c5d9c9;
+}
+
+:root[data-theme="light"] .rummy-wallet-balance-card > span {
+  color: #66806c;
+}
+
+:root[data-theme="light"] .rummy-wallet-balance-value strong {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-wallet-balance-card small {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-wallet-bonus-card {
+  background: #fff9e9;
+  border-color: #ead9a8;
+}
+
+:root[data-theme="light"] .rummy-wallet-bonus-info strong {
+  color: #493817;
+}
+
+:root[data-theme="light"] .rummy-wallet-bonus-info span {
+  color: #756b51;
+}
+
+:root[data-theme="light"] .rummy-wallet-history-heading {
+  color: #76571c;
+}
+
+:root[data-theme="light"] .rummy-wallet-transaction {
+  border-bottom-color: #e4ebe4;
+}
+
+:root[data-theme="light"] .rummy-transaction-info strong {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-transaction-info span {
+  color: #718477;
+}
+
+:root[data-theme="light"] .rummy-wallet-empty p {
+  color: #315a40;
+}
+
+:root[data-theme="light"] .rummy-wallet-popup-footer {
+  border-top-color: #e0e9e1;
+}
+
+:root[data-theme="light"] .rummy-wallet-popup-footer span {
+  color: #647b6c;
+}
+
+@media (max-width: 480px) {
+  .rummy-wallet-popup {
+    right: -4px;
+    width: min(365px, calc(100vw - 28px));
+    padding: 15px;
+  }
+
+  .rummy-wallet-trigger {
+    min-width: 112px;
+    padding: 8px 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rummy-wallet-popup {
+    animation: none;
+  }
+
+  .rummy-wallet-trigger {
+    transition: none;
+  }
+}
+
+/* =========================================
+   GAMESCORE RUMMY LOBBY
+========================================= */
+
+.rummy-lobby-screen {
+  padding-bottom: 50px;
+}
+
+.rummy-lobby-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid rgba(244, 223, 155, 0.3);
+  border-radius: 12px;
+  color: #f4df9b;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rummy-lobby-content {
+  width: min(560px, 100%);
+  margin: 35px auto 0;
+}
+
+.rummy-lobby-heading {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.rummy-lobby-heading .rummy-logo {
+  margin-bottom: 15px;
+}
+
+.rummy-lobby-eyebrow {
+  color: #d6ad55;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.rummy-lobby-heading h1 {
+  margin: 9px 0;
+  color: #fffdf5;
+  font-size: clamp(28px, 5vw, 36px);
+}
+
+.rummy-lobby-heading p {
+  margin: 0;
+  color: #b8c9c0;
+  font-size: 14px;
+}
+
+.rummy-lobby-form {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px;
+  border: 1px solid rgba(244, 223, 155, 0.25);
+  border-radius: 20px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.075),
+    rgba(255, 255, 255, 0.025)
+  );
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+}
+
+.rummy-lobby-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #e8c45b;
+}
+
+.rummy-lobby-section-heading h2 {
+  margin: 0;
+  color: #f4df9b;
+  font-size: 15px;
+}
+
+.rummy-lobby-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #f4df9b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rummy-lobby-form input,
+.rummy-lobby-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid rgba(244, 223, 155, 0.3);
+  border-radius: 11px;
+  outline: none;
+  color: #fffdf5;
+  background: #073c30;
+  font: inherit;
+  font-size: 14px;
+}
+
+.rummy-lobby-form input:focus,
+.rummy-lobby-form select:focus {
+  border-color: #f4df9b;
+  box-shadow: 0 0 0 3px rgba(214, 173, 85, 0.15);
+}
+
+.rummy-lobby-form select option {
+  color: #fffdf5;
+  background: #073c30;
+}
+
+.rummy-lobby-form input::placeholder {
+  color: #a8bdb3;
+}
+
+.rummy-lobby-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(244, 223, 155, 0.15);
+}
+
+.rummy-lobby-summary {
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border: 1px solid rgba(244, 223, 155, 0.4);
+  border-radius: 16px;
+  color: #f4df9b;
+  background: rgba(214, 173, 85, 0.1);
+}
+
+.rummy-lobby-summary-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #f4df9b;
+  background: rgba(214, 173, 85, 0.15);
+}
+
+.rummy-lobby-summary-details strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+
+.rummy-lobby-summary-details p {
+  margin: 0;
+  color: #fffdf5;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.rummy-lobby-summary-details span {
+  display: block;
+  margin-top: 5px;
+  color: #b8c9c0;
+  font-size: 11px;
+}
+
+.rummy-lobby-free-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  color: #8fdbac;
+  font-size: 12px;
+}
+
+.rummy-lobby-error {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid rgba(255, 120, 120, 0.3);
+  border-radius: 9px;
+  color: #ffaaaa;
+  background: rgba(255, 80, 80, 0.08);
+  font-size: 12px;
+}
+
+.rummy-lobby-start-button {
+  width: 100%;
+  margin-top: 5px;
+}
+
+.rummy-lobby-footer {
+  margin: 0;
+  color: #91aa9d;
+  font-size: 10px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .rummy-lobby-content {
+    margin-top: 30px;
+  }
+
+  .rummy-lobby-form {
+    padding: 19px 16px;
+    gap: 15px;
+  }
+
+  .rummy-lobby-mode-badge {
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+
+  .rummy-lobby-summary {
+    padding: 15px;
+  }
+}
+
+/* Lobby light theme */
+
+:root[data-theme="light"] .rummy-lobby-heading h1 {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-lobby-heading p {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-lobby-form {
+  background: #ffffff;
+  border-color: #d4e1d6;
+  box-shadow: 0 15px 40px rgba(27, 75, 43, 0.08);
+}
+
+:root[data-theme="light"] .rummy-lobby-section-heading h2,
+:root[data-theme="light"] .rummy-lobby-form label {
+  color: #76571c;
+}
+
+:root[data-theme="light"] .rummy-lobby-form input,
+:root[data-theme="light"] .rummy-lobby-form select {
+  color: #173324;
+  background: #f8fbf8;
+  border-color: #cbdccf;
+}
+
+:root[data-theme="light"] .rummy-lobby-form select option {
+  color: #173324;
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .rummy-lobby-summary {
+  background: #fbf5e7;
+  border-color: #e4d3a8;
+}
+
+:root[data-theme="light"] .rummy-lobby-summary-details p {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-lobby-summary-details span {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-lobby-mode-badge {
+  color: #76571c;
+  background: #fff9e8;
+  border-color: #e4d3a8;
+}
+
+:root[data-theme="light"] .rummy-lobby-footer {
+  color: #718477;
+}
+
+/* =========================================
+   GAMESCORE RUMMY - PREMIUM WALLET
+========================================= */
+
+.rummy-wallet-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  z-index: 100;
+}
+
+/* Wallet trigger */
+
+.rummy-wallet-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 8px 15px;
+  border: 1px solid rgba(224, 181, 83, 0.55);
+  border-radius: 30px;
+  background: linear-gradient(135deg, #123d30, #09271f);
+  color: #fff3c4;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rummy-wallet-trigger:hover,
+.rummy-wallet-trigger.active {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(193, 147, 54, 0.22);
+}
+
+.rummy-wallet-trigger-label {
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 235, 184, 0.3);
+  color: #e9c878;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* Popup */
+
+.rummy-wallet-popup {
+  position: absolute;
+  top: calc(100% + 13px);
+  right: 0;
+  width: 355px;
+  max-width: calc(100vw - 28px);
+  max-height: min(620px, calc(100vh - 100px));
+  overflow-y: auto;
+  padding: 19px;
+  border: 1px solid rgba(209, 170, 91, 0.4);
+  border-radius: 20px;
+  background: #102b23;
+  color: #f7f1df;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.38);
+  animation: rummy-wallet-appear 0.2s ease-out;
+}
+
+@keyframes rummy-wallet-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Header */
+
+.rummy-wallet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.rummy-wallet-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.rummy-wallet-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border: 1px solid rgba(232, 194, 112, 0.35);
+  border-radius: 13px;
+  background: rgba(223, 178, 80, 0.12);
+}
+
+.rummy-wallet-heading h3 {
+  margin: 0;
+  color: #fff4d5;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.rummy-wallet-heading p {
+  margin: 4px 0 0;
+  color: #aebdb3;
+  font-size: 11px;
+}
+
+.rummy-wallet-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e9e2d0;
+  cursor: pointer;
+}
+
+.rummy-wallet-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Balance */
+
+.rummy-wallet-balance {
+  padding: 20px;
+  border: 1px solid rgba(231, 191, 103, 0.35);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(229, 184, 83, 0.18), transparent 45%),
+    linear-gradient(135deg, #1b4b39, #123326);
+  text-align: center;
+}
+
+.rummy-wallet-section-label {
+  color: #c8d6c9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.rummy-wallet-total {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin: 13px 0 5px;
+}
+
+.rummy-wallet-total strong {
+  color: #ffe5a0;
+  font-size: 35px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rummy-wallet-balance-caption {
+  color: #c1d0c5;
+  font-size: 11px;
+}
+
+/* Daily bonus */
+
+.rummy-daily-bonus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 13px;
+  border: 1px solid rgba(220, 184, 106, 0.2);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.rummy-daily-bonus-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 39px;
+  height: 39px;
+  border-radius: 11px;
+  background: rgba(220, 177, 86, 0.15);
+  color: #f1cb79;
+}
+
+.rummy-daily-bonus-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rummy-daily-bonus-info strong {
+  color: #fff0cb;
+  font-size: 13px;
+}
+
+.rummy-daily-bonus-info span {
+  color: #b7c5b9;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.rummy-daily-claim {
+  flex-shrink: 0;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #eacb7e, #c9973d);
+  color: #30220c;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.rummy-daily-claim:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.rummy-daily-claim:disabled {
+  background: #42584c;
+  color: #b8c4b8;
+  cursor: not-allowed;
+}
+
+/* Messages */
+
+.rummy-wallet-message {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 9px;
+  background: rgba(220, 184, 106, 0.1);
+  color: #f4d995;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Transaction history */
+
+.rummy-wallet-history {
+  margin-top: 21px;
+}
+
+.rummy-wallet-history-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+
+.rummy-wallet-history-title > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e7c77e;
+}
+
+.rummy-wallet-history-title strong {
+  color: #f5edda;
+  font-size: 13px;
+}
+
+.rummy-wallet-history-title button {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #d8cda9;
+  cursor: pointer;
+}
+
+.rummy-wallet-transactions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rummy-wallet-transaction {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.rummy-transaction-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(221, 181, 91, 0.12);
+  color: #e8c675;
+}
+
+.rummy-transaction-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.rummy-transaction-details strong {
+  overflow: hidden;
+  color: #f2ead8;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.rummy-transaction-details span {
+  color: #aab9ad;
+  font-size: 9px;
+}
+
+.rummy-transaction-credit,
+.rummy-transaction-debit {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.rummy-transaction-credit {
+  color: #8ce0a5;
+}
+
+.rummy-transaction-debit {
+  color: #ff9990;
+}
+
+/* Empty history */
+
+.rummy-wallet-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 24px 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  color: #b7c7b9;
+  text-align: center;
+}
+
+.rummy-wallet-empty strong {
+  color: #e9e2d1;
+  font-size: 12px;
+}
+
+.rummy-wallet-empty span {
+  font-size: 10px;
+}
+
+/* Footer */
+
+.rummy-wallet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  color: #aebdb1;
+  font-size: 10px;
+}
+
+/* Scrollbar */
+
+.rummy-wallet-popup::-webkit-scrollbar {
+  width: 5px;
+}
+
+.rummy-wallet-popup::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: rgba(224, 190, 119, 0.35);
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+  .rummy-wallet-popup {
+    position: fixed;
+    top: 75px;
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-width: 380px;
+    max-height: calc(100dvh - 95px);
+    padding: 15px;
+  }
+
+  .rummy-wallet-total strong {
+    font-size: 30px;
+  }
+
+  .rummy-wallet-trigger {
+    gap: 6px;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   RUMMY WALLET - LIGHT THEME FIX
+========================================= */
+
+:root[data-theme="light"] .rummy-wallet-popup {
+  color: #173324 !important;
+  background: #ffffff !important;
+  border: 1px solid #d9e5d9 !important;
+  box-shadow: 0 18px 50px rgba(24, 65, 43, 0.16) !important;
+}
+
+/* Wallet heading */
+
+:root[data-theme="light"] .rummy-wallet-heading h3 {
+  color: #173324 !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-heading p {
+  color: #647b6c !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-heading-icon {
+  background: #fff5dc !important;
+  border-color: #ead6a5 !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-close {
+  color: #315a40 !important;
+  background: #edf4ee !important;
+  border-color: #d5e3d7 !important;
+}
+
+/* Balance card */
+
+:root[data-theme="light"] .rummy-wallet-balance {
+  color: #173324 !important;
+  background: linear-gradient(135deg, #f0f8f1, #e3f0e6) !important;
+  border: 1px solid #c8ddca !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-section-label {
+  color: #52715c !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-total strong {
+  color: #173f2a !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-balance-caption {
+  color: #647b6c !important;
+}
+
+/* Daily reward */
+
+:root[data-theme="light"] .rummy-daily-bonus {
+  background: #fffdf7 !important;
+  border-color: #eadfbe !important;
+}
+
+:root[data-theme="light"] .rummy-daily-bonus-info strong {
+  color: #173324 !important;
+}
+
+:root[data-theme="light"] .rummy-daily-bonus-info span {
+  color: #647b6c !important;
+}
+
+:root[data-theme="light"] .rummy-daily-bonus-icon {
+  background: #fbf2dc !important;
+  color: #a87920 !important;
+}
+
+:root[data-theme="light"] .rummy-daily-claim:disabled {
+  background: #e4ebe5 !important;
+  color: #536b5a !important;
+}
+
+/* Recent activity heading */
+
+:root[data-theme="light"] .rummy-wallet-history-title > div {
+  color: #98701f !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-history-title strong {
+  color: #254b34 !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-history-title button {
+  color: #52715c !important;
+  background: #f0f5f0 !important;
+  border-color: #dce7dc !important;
+}
+
+/* Transaction rows */
+
+:root[data-theme="light"] .rummy-wallet-transaction {
+  background: #f8faf8 !important;
+  border-color: #e2eae2 !important;
+}
+
+:root[data-theme="light"] .rummy-transaction-icon {
+  color: #a87920 !important;
+  background: #fbf2dc !important;
+}
+
+:root[data-theme="light"] .rummy-transaction-details strong {
+  color: #173324 !important;
+}
+
+:root[data-theme="light"] .rummy-transaction-details span {
+  color: #718276 !important;
+}
+
+:root[data-theme="light"] .rummy-transaction-credit {
+  color: #16834b !important;
+}
+
+:root[data-theme="light"] .rummy-transaction-debit {
+  color: #c0443e !important;
+}
+
+/* Empty state and footer */
+
+:root[data-theme="light"] .rummy-wallet-empty {
+  color: #647b6c !important;
+  border-color: #dce7dc !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-empty strong {
+  color: #254b34 !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-empty span {
+  color: #718276 !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-footer {
+  color: #647b6c !important;
+  border-color: #e2eae2 !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-message {
+  color: #315a40 !important;
+  background: #edf6ee !important;
+  border: 1px solid #d1e5d2 !important;
+}
+
+/* Light theme wallet button */
+
+:root[data-theme="light"] .rummy-wallet-trigger {
+  color: #173324 !important;
+  background: linear-gradient(135deg, #ffffff, #edf5ef) !important;
+  border-color: #d2b66e !important;
+  box-shadow: 0 4px 12px rgba(27, 75, 43, 0.1) !important;
+}
+
+:root[data-theme="light"] .rummy-wallet-trigger-label {
+  color: #98701f !important;
+  border-color: #dfd2ad !important;
+}
+
+/* =========================================
+   RUMMY LOBBY - MULTIPLAYER SETUP
+========================================= */
+
+.rummy-lobby-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rummy-player-count-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 20px;
+}
+
+.rummy-player-count-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 13px 5px;
+  border: 1px solid rgba(244, 223, 155, 0.25);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.055);
+  color: #fffdf5;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.rummy-player-count-button strong {
+  font-size: 22px;
+}
+
+.rummy-player-count-button span {
+  font-size: 10px;
+  opacity: .8;
+}
+
+.rummy-player-count-button:hover,
+.rummy-player-count-button.selected {
+  border-color: #d6ad55;
+  background: rgba(214, 173, 85, .16);
+  color: #f4df9b;
+  transform: translateY(-2px);
+}
+
+.rummy-player-name-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+
+.rummy-player-name-list label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rummy-player-name-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.rummy-player-number {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  background: rgba(214, 173, 85, .16);
+  color: #e9c878;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rummy-online-options {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.rummy-online-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 17px;
+  border: 1px solid rgba(244, 223, 155, .22);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .045);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.rummy-online-option:hover,
+.rummy-online-option.selected {
+  border-color: #d6ad55;
+  background: rgba(214, 173, 85, .1);
+}
+
+.rummy-online-option-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: rgba(214, 173, 85, .15);
+  color: #e9c878;
+}
+
+.rummy-online-option h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.rummy-online-option p {
+  margin: 0;
+  color: #b8c9c0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rummy-online-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 19px;
+  border: 1px solid rgba(244, 223, 155, .2);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.rummy-room-code-input {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid rgba(214, 173, 85, .5);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .07);
+  color: #f4df9b;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.rummy-room-code-input::placeholder {
+  color: #9eaa9f;
+  font-size: 14px;
+  letter-spacing: 3px;
+}
+
+.rummy-room-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  width: 100%;
+}
+
+.rummy-room-success {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(66, 199, 122, .35);
+  border-radius: 11px;
+  background: rgba(66, 199, 122, .1);
+  color: #75dc9b;
+  font-weight: 800;
+}
+
+.rummy-room-code-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 23px;
+  border: 1px solid rgba(214, 173, 85, .4);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #174b37, #09271f);
+}
+
+.rummy-room-code-card > span {
+  color: #c8d6c9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.rummy-room-code-card > strong {
+  color: #ffe5a0;
+  font-size: 34px;
+  letter-spacing: 8px;
+}
+
+.rummy-room-code-card button,
+.rummy-room-share-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid rgba(214, 173, 85, .4);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .08);
+  color: #f4df9b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rummy-room-share-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.rummy-room-qr-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  border: 1px dashed rgba(214, 173, 85, .4);
+  border-radius: 14px;
+  color: #e9c878;
+  text-align: center;
+}
+
+.rummy-room-qr-placeholder strong {
+  font-size: 13px;
+}
+
+.rummy-room-qr-placeholder span {
+  max-width: 250px;
+  color: #b8c9c0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.rummy-room-player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid rgba(244, 223, 155, .2);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.rummy-room-player-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.rummy-room-player-heading span {
+  margin-left: auto;
+  color: #e9c878;
+  font-size: 12px;
+}
+
+.rummy-room-player {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .06);
+}
+
+.rummy-room-avatar {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: rgba(214, 173, 85, .17);
+  color: #e9c878;
+}
+
+.rummy-room-player > div:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rummy-room-player > div:nth-child(2) strong {
+  font-size: 12px;
+}
+
+.rummy-room-player > div:nth-child(2) span {
+  color: #b8c9c0;
+  font-size: 10px;
+}
+
+.rummy-room-host-badge,
+.rummy-room-waiting-badge {
+  color: #e9c878;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.rummy-room-player.waiting {
+  opacity: .65;
+}
+
+.rummy-room-waiting-badge {
+  color: #b8c9c0;
+}
+
+.rummy-room-prize-preview {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid rgba(214, 173, 85, .35);
+  border-radius: 13px;
+  background: rgba(214, 173, 85, .09);
+  color: #e9c878;
+}
+
+.rummy-room-prize-preview div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rummy-room-prize-preview span {
+  color: #b8c9c0;
+  font-size: 11px;
+}
+
+.rummy-room-prize-preview strong {
+  color: #ffe5a0;
+  font-size: 20px;
+}
+
+.rummy-room-server-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #b8c9c0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* LIGHT THEME */
+
+:root[data-theme="light"] .rummy-player-count-button {
+  color: #315a40;
+  background: #ffffff;
+  border-color: #d3e2d5;
+}
+
+:root[data-theme="light"] .rummy-player-count-button.selected,
+:root[data-theme="light"] .rummy-player-count-button:hover {
+  color: #805d19;
+  background: #fff7e5;
+  border-color: #c49a42;
+}
+
+:root[data-theme="light"] .rummy-player-number {
+  color: #8b651b;
+  background: #fbf2dc;
+}
+
+:root[data-theme="light"] .rummy-online-option,
+:root[data-theme="light"] .rummy-online-setup,
+:root[data-theme="light"] .rummy-room-player-list {
+  color: #173324;
+  background: #ffffff;
+  border-color: #d5e3d7;
+}
+
+:root[data-theme="light"] .rummy-online-option p,
+:root[data-theme="light"] .rummy-room-qr-placeholder span,
+:root[data-theme="light"] .rummy-room-player > div:nth-child(2) span,
+:root[data-theme="light"] .rummy-room-server-note {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-online-option.selected {
+  background: #fffaf0;
+  border-color: #c49a42;
+}
+
+:root[data-theme="light"] .rummy-online-option-icon {
+  color: #98701f;
+  background: #fbf2dc;
+}
+
+:root[data-theme="light"] .rummy-room-code-input {
+  color: #173324;
+  background: #ffffff;
+  border-color: #d2b66e;
+}
+
+:root[data-theme="light"] .rummy-room-code-input::placeholder {
+  color: #87978a;
+}
+
+:root[data-theme="light"] .rummy-room-player {
+  background: #f4f8f4;
+}
+
+:root[data-theme="light"] .rummy-room-player > div:nth-child(2) strong {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-room-player.waiting {
+  opacity: .75;
+}
+
+:root[data-theme="light"] .rummy-room-waiting-badge {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-room-prize-preview {
+  background: #fff9e9;
+  border-color: #ead9aa;
+}
+
+:root[data-theme="light"] .rummy-room-prize-preview span {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-room-prize-preview strong {
+  color: #805d19;
+}
+
+:root[data-theme="light"] .rummy-room-qr-placeholder {
+  color: #98701f;
+  border-color: #d9c58e;
+}
+
+:root[data-theme="light"] .rummy-room-share-actions button,
+:root[data-theme="light"] .rummy-room-code-card button {
+  color: #805d19;
+  background: #fff8e7;
+  border-color: #e2d0a3;
+}
+
+@media (max-width: 600px) {
+  .rummy-lobby-header-right {
+    gap: 7px;
+  }
+
+  .rummy-room-share-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .rummy-room-code-card > strong {
+    font-size: 28px;
+    letter-spacing: 5px;
+  }
+}
+
+/* =========================================
+   GAMESCORE RUMMY - MULTIPLAYER LOBBY
+========================================= */
+
+.rummy-lobby-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Player count */
+
+.rummy-player-count-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 20px;
+}
+
+.rummy-player-count-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 13px 5px;
+  border: 1px solid rgba(244, 223, 155, .25);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .055);
+  color: #fffdf5;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.rummy-player-count-button strong {
+  font-size: 22px;
+}
+
+.rummy-player-count-button span {
+  font-size: 10px;
+  opacity: .8;
+}
+
+.rummy-player-count-button:hover,
+.rummy-player-count-button.selected {
+  border-color: #d6ad55;
+  background: rgba(214, 173, 85, .16);
+  color: #f4df9b;
+  transform: translateY(-2px);
+}
+
+/* Local player names */
+
+.rummy-player-name-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+
+.rummy-player-name-list label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rummy-player-name-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.rummy-player-number {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  background: rgba(214, 173, 85, .16);
+  color: #e9c878;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Online options */
+
+.rummy-online-options {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.rummy-online-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 17px;
+  border: 1px solid rgba(244, 223, 155, .22);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .045);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.rummy-online-option:hover,
+.rummy-online-option.selected {
+  border-color: #d6ad55;
+  background: rgba(214, 173, 85, .1);
+}
+
+.rummy-online-option-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: rgba(214, 173, 85, .15);
+  color: #e9c878;
+}
+
+.rummy-online-option h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.rummy-online-option p {
+  margin: 0;
+  color: #b8c9c0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Create / Join forms */
+
+.rummy-online-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 19px;
+  border: 1px solid rgba(244, 223, 155, .2);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.rummy-online-setup form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.rummy-room-code-input {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid rgba(214, 173, 85, .5);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .07);
+  color: #f4df9b;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.rummy-room-code-input::placeholder {
+  color: #9eaa9f;
+  font-size: 14px;
+  letter-spacing: 3px;
+}
+
+/* Random room */
+
+.rummy-random-room-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 15px;
+  border: 1px solid rgba(214, 173, 85, .3);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .04);
+  color: #e9c878;
+  text-align: center;
+}
+
+.rummy-random-room-panel h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.rummy-random-room-panel p {
+  max-width: 300px;
+  margin: 0;
+  color: #b8c9c0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rummy-random-room-panel .rummy-continue-button {
+  width: 100%;
+  margin-top: 5px;
+}
+
+/* Waiting room */
+
+.rummy-room-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  width: 100%;
+}
+
+.rummy-room-success {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(66, 199, 122, .35);
+  border-radius: 11px;
+  background: rgba(66, 199, 122, .1);
+  color: #75dc9b;
+  font-weight: 800;
+}
+
+.rummy-room-code-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 23px;
+  border: 1px solid rgba(214, 173, 85, .4);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #174b37, #09271f);
+}
+
+.rummy-room-code-card > span {
+  color: #c8d6c9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.rummy-room-code-card > strong {
+  color: #ffe5a0;
+  font-size: 34px;
+  letter-spacing: 8px;
+}
+
+.rummy-room-code-card button,
+.rummy-room-share-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid rgba(214, 173, 85, .4);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .08);
+  color: #f4df9b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rummy-room-share-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.rummy-room-qr-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  border: 1px dashed rgba(214, 173, 85, .4);
+  border-radius: 14px;
+  color: #e9c878;
+  text-align: center;
+}
+
+.rummy-room-qr-placeholder strong {
+  font-size: 13px;
+}
+
+.rummy-room-qr-placeholder span {
+  max-width: 250px;
+  color: #b8c9c0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Room players */
+
+.rummy-room-player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid rgba(244, 223, 155, .2);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.rummy-room-player-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.rummy-room-player-heading span {
+  margin-left: auto;
+  color: #e9c878;
+  font-size: 12px;
+}
+
+.rummy-room-player {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .06);
+}
+
+.rummy-room-avatar {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: rgba(214, 173, 85, .17);
+  color: #e9c878;
+}
+
+.rummy-room-player > div:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rummy-room-player > div:nth-child(2) strong {
+  font-size: 12px;
+}
+
+.rummy-room-player > div:nth-child(2) span {
+  color: #b8c9c0;
+  font-size: 10px;
+}
+
+.rummy-room-host-badge,
+.rummy-room-waiting-badge {
+  color: #e9c878;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.rummy-room-player.waiting {
+  opacity: .65;
+}
+
+.rummy-room-waiting-badge {
+  color: #b8c9c0;
+}
+
+/* Prize pool */
+
+.rummy-room-prize-preview {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid rgba(214, 173, 85, .35);
+  border-radius: 13px;
+  background: rgba(214, 173, 85, .09);
+  color: #e9c878;
+}
+
+.rummy-room-prize-preview div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rummy-room-prize-preview span {
+  color: #b8c9c0;
+  font-size: 11px;
+}
+
+.rummy-room-prize-preview strong {
+  color: #ffe5a0;
+  font-size: 20px;
+}
+
+.rummy-room-server-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #b8c9c0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   LIGHT THEME
+========================================= */
+
+:root[data-theme="light"] .rummy-player-count-button {
+  color: #315a40;
+  background: #ffffff;
+  border-color: #d3e2d5;
+}
+
+:root[data-theme="light"] .rummy-player-count-button.selected,
+:root[data-theme="light"] .rummy-player-count-button:hover {
+  color: #805d19;
+  background: #fff7e5;
+  border-color: #c49a42;
+}
+
+:root[data-theme="light"] .rummy-player-number {
+  color: #8b651b;
+  background: #fbf2dc;
+}
+
+:root[data-theme="light"] .rummy-online-option,
+:root[data-theme="light"] .rummy-online-setup,
+:root[data-theme="light"] .rummy-room-player-list {
+  color: #173324;
+  background: #ffffff;
+  border-color: #d5e3d7;
+}
+
+:root[data-theme="light"] .rummy-online-option p,
+:root[data-theme="light"] .rummy-room-qr-placeholder span,
+:root[data-theme="light"] .rummy-room-player > div:nth-child(2) span,
+:root[data-theme="light"] .rummy-room-server-note {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-online-option.selected {
+  background: #fffaf0;
+  border-color: #c49a42;
+}
+
+:root[data-theme="light"] .rummy-online-option-icon {
+  color: #98701f;
+  background: #fbf2dc;
+}
+
+:root[data-theme="light"] .rummy-room-code-input {
+  color: #173324;
+  background: #ffffff;
+  border-color: #d2b66e;
+}
+
+:root[data-theme="light"] .rummy-room-code-input::placeholder {
+  color: #87978a;
+}
+
+:root[data-theme="light"] .rummy-room-player {
+  background: #f4f8f4;
+}
+
+:root[data-theme="light"] .rummy-room-player > div:nth-child(2) strong {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-room-player.waiting {
+  opacity: .75;
+}
+
+:root[data-theme="light"] .rummy-room-waiting-badge {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-room-prize-preview {
+  background: #fff9e9;
+  border-color: #ead9aa;
+}
+
+:root[data-theme="light"] .rummy-room-prize-preview span {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-room-prize-preview strong {
+  color: #805d19;
+}
+
+:root[data-theme="light"] .rummy-room-qr-placeholder {
+  color: #98701f;
+  border-color: #d9c58e;
+}
+
+:root[data-theme="light"] .rummy-room-share-actions button,
+:root[data-theme="light"] .rummy-room-code-card button {
+  color: #805d19;
+  background: #fff8e7;
+  border-color: #e2d0a3;
+}
+
+:root[data-theme="light"] .rummy-random-room-panel {
+  color: #98701f;
+  background: #fffdf7;
+  border-color: #ead9aa;
+}
+
+:root[data-theme="light"] .rummy-random-room-panel h3 {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-random-room-panel p {
+  color: #647b6c;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .rummy-lobby-header-right {
+    gap: 7px;
+  }
+
+  .rummy-room-share-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .rummy-room-code-card > strong {
+    font-size: 28px;
+    letter-spacing: 5px;
+  }
+
+  .rummy-player-count-grid {
+    gap: 6px;
+  }
+
+  .rummy-player-count-button {
+    padding: 11px 3px;
+  }
+}
+/* Center Create Room and Join Room buttons */
+.rummy-create-room-button,
+.rummy-join-room-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+/* Keep icon and text on the same horizontal line */
+.rummy-random-room-button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.rummy-random-room-button svg {
+  display: block;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+/* Style Entry Fee and Score Limit dropdowns */
+.rummy-online-setup select {
+  background: #183b32;
+  color: #ffe29a;
+  border: 1px solid #a98b45;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 15px;
+  cursor: pointer;
+  outline: none;
+}
+
+.rummy-online-setup select:focus {
+  border-color: #f5d47e;
+  box-shadow: 0 0 0 2px rgba(245, 212, 126, 0.2);
+}
+
+.rummy-online-setup select option {
+  background: #12352d;
+  color: #fff;
+}
+
+/* =========================================
+   GAMESCORE - CONSISTENT LOBBY DESIGN
+   Uses the existing emerald and gold theme
+========================================= */
+
+/* Lobby layout */
+
+.rummy-lobby-screen {
+  min-height: 100vh;
+  width: 100%;
+  padding: 24px;
+  padding-bottom: 50px;
+}
+
+.rummy-lobby-content {
+  width: min(700px, 100%);
+  margin: 35px auto 0;
+}
+
+.rummy-lobby-form {
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid rgba(244, 223, 155, 0.25);
+  border-radius: 20px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.075),
+    rgba(255, 255, 255, 0.025)
+  );
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+  text-align: left;
+}
+
+.rummy-lobby-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--rummy-gold-light, #f4df9b);
+}
+
+.rummy-lobby-section-heading svg {
+  flex-shrink: 0;
+  color: var(--rummy-gold-light, #f4df9b);
+}
+
+.rummy-lobby-section-heading h2 {
+  margin: 0;
+  color: var(--rummy-ivory, #fffdf5);
+  font-size: clamp(20px, 3vw, 27px);
+  font-weight: 800;
+}
+
+.rummy-lobby-description {
+  margin: 0;
+  color: var(--rummy-muted, #b8c9c0);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Form fields */
+
+.rummy-lobby-field {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rummy-lobby-form .rummy-lobby-field > label {
+  display: block;
+  margin: 0;
+  color: var(--rummy-gold-light, #f4df9b);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rummy-lobby-field input:not(.rummy-room-code-input),
+.rummy-lobby-field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid rgba(244, 223, 155, 0.3);
+  border-radius: 11px;
+  outline: none;
+  color: #fffdf5;
+  background: #073c30;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.rummy-lobby-field input:focus,
+.rummy-lobby-field select:focus {
+  border-color: #f4df9b;
+  box-shadow: 0 0 0 3px rgba(214, 173, 85, 0.15);
+}
+
+.rummy-lobby-field select option {
+  color: #fffdf5;
+  background: #073c30;
+}
+
+/* Entry fee and score limit - compact aligned fields */
+
+.rummy-lobby-field:has(#rummy-entry-fee),
+.rummy-lobby-field:has(#rummy-score-limit) {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(150px, 190px);
+  align-items: center;
+  gap: 15px;
+}
+
+.rummy-lobby-field:has(#rummy-entry-fee) > label,
+.rummy-lobby-field:has(#rummy-score-limit) > label {
+  margin: 0;
+}
+
+.rummy-lobby-field:has(#rummy-entry-fee) select,
+.rummy-lobby-field:has(#rummy-score-limit) select {
+  width: 100%;
+}
+
+/* Player count */
+
+.rummy-player-count-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.rummy-player-count-button {
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 5px;
+  border: 1px solid rgba(244, 223, 155, 0.25);
+  border-radius: 13px;
+  color: #fffdf5;
+  background: rgba(255, 255, 255, 0.055);
+  font: inherit;
+  cursor: pointer;
+  transition: 180ms ease;
+}
+
+.rummy-player-count-button svg {
+  color: #f4df9b;
+}
+
+.rummy-player-count-button strong {
+  font-size: 17px;
+}
+
+.rummy-player-count-button span {
+  color: #b8c9c0;
+  font-size: 10px;
+}
+
+.rummy-player-count-button:hover,
+.rummy-player-count-button.selected {
+  transform: translateY(-2px);
+  border-color: #d6ad55;
+  color: #f4df9b;
+  background: rgba(214, 173, 85, 0.16);
+}
+
+/* Player names */
+
+.rummy-player-name-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.rummy-player-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rummy-player-name-label {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 9px !important;
+  color: #f4df9b;
+  font-size: 13px;
+}
+
+.rummy-player-number {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #e9c878;
+  background: rgba(214, 173, 85, 0.16);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Prize pool */
+
+.rummy-lobby-summary {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border: 1px solid rgba(244, 223, 155, 0.4);
+  border-radius: 16px;
+  color: #f4df9b;
+  background: rgba(214, 173, 85, 0.1);
+}
+
+.rummy-lobby-summary-icon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: #f4df9b;
+  background: rgba(214, 173, 85, 0.15);
+}
+
+.rummy-lobby-summary-details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rummy-lobby-summary-details strong {
+  margin: 0;
+  color: #f4df9b;
+  font-size: 13px;
+}
+
+.rummy-lobby-summary-details p {
+  margin: 0;
+  color: #fffdf5;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.rummy-lobby-summary-details span {
+  color: #b8c9c0;
+  font-size: 12px;
+}
+
+/* Primary action buttons */
+
+.rummy-lobby-start-button {
+  width: min(360px, 100%);
+  min-height: 54px;
+  margin: 4px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 22px;
+  text-align: center;
+}
+
+.rummy-lobby-start-button svg {
+  flex-shrink: 0;
+}
+
+.rummy-create-room-button,
+.rummy-join-room-button {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.rummy-lobby-footer {
+  margin: 0;
+  color: #91aa9d;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.rummy-lobby-error {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 120, 120, 0.3);
+  border-radius: 10px;
+  color: #ffaaaa;
+  background: rgba(255, 80, 80, 0.08);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Join room */
+
+.rummy-join-room-button {
+  width: min(400px, 100%);
+  margin-top: 12px;
+}
+
+.rummy-room-code-input {
+  width: 100%;
+  min-height: 68px;
+  padding: 15px;
+  border: 1px solid rgba(214, 173, 85, 0.5);
+  border-radius: 13px;
+  outline: none;
+  color: #f4df9b;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.rummy-room-code-input::placeholder {
+  color: #a8bdb3;
+  font-size: 18px;
+  letter-spacing: 6px;
+}
+
+.rummy-room-code-input:focus {
+  border-color: #f4df9b;
+  box-shadow: 0 0 0 3px rgba(214, 173, 85, 0.15);
+}
+
+/* Random room button - icon and text on one line */
+
+.rummy-random-room-panel .rummy-random-room-button {
+  width: min(420px, 100%);
+  min-height: 54px;
+  margin: 5px auto 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.rummy-random-room-button svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Waiting room buttons */
+
+.rummy-room-code-card button,
+.rummy-room-share-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rummy-room-code-card button svg,
+.rummy-room-share-actions button svg {
+  flex-shrink: 0;
+}
+
+/* Light theme */
+
+:root[data-theme="light"] .rummy-lobby-form {
+  color: #173324;
+  background: linear-gradient(145deg, #ffffff, #edf5ef);
+  border-color: #cbdccf;
+  box-shadow: 0 15px 40px rgba(27, 75, 43, 0.08);
+}
+
+:root[data-theme="light"] .rummy-lobby-section-heading h2 {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-lobby-description {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-lobby-form .rummy-lobby-field > label {
+  color: #76571c;
+}
+
+:root[data-theme="light"] .rummy-lobby-field input:not(.rummy-room-code-input),
+:root[data-theme="light"] .rummy-lobby-field select {
+  color: #173324;
+  background: #ffffff;
+  border-color: #cbdccf;
+}
+
+:root[data-theme="light"] .rummy-lobby-field select option {
+  color: #173324;
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .rummy-player-count-button {
+  color: #315a40;
+  background: #ffffff;
+  border-color: #d3e2d5;
+}
+
+:root[data-theme="light"] .rummy-player-count-button span {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-player-count-button.selected,
+:root[data-theme="light"] .rummy-player-count-button:hover {
+  color: #805d19;
+  background: #fff7e5;
+  border-color: #c49a42;
+}
+
+:root[data-theme="light"] .rummy-lobby-summary {
+  color: #805d19;
+  background: #fff9e9;
+  border-color: #ead9aa;
+}
+
+:root[data-theme="light"] .rummy-lobby-summary-details strong {
+  color: #805d19;
+}
+
+:root[data-theme="light"] .rummy-lobby-summary-details p {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-lobby-summary-details span {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-lobby-footer {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-room-code-input {
+  color: #173324;
+  background: #ffffff;
+  border-color: #d2b66e;
+}
+
+/* Responsive */
+
+@media (max-width: 640px) {
+  .rummy-lobby-screen {
+    padding: 16px;
+  }
+
+  .rummy-lobby-content {
+    margin-top: 25px;
+  }
+
+  .rummy-lobby-form {
+    padding: 21px 16px;
+    gap: 17px;
+  }
+
+  .rummy-player-count-grid {
+    gap: 6px;
+  }
+
+  .rummy-player-count-button {
+    min-height: 68px;
+    padding: 8px 3px;
+  }
+
+  .rummy-lobby-field:has(#rummy-entry-fee),
+  .rummy-lobby-field:has(#rummy-score-limit) {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .rummy-lobby-field:has(#rummy-entry-fee) select,
+  .rummy-lobby-field:has(#rummy-score-limit) select {
+    width: 100%;
+  }
+
+  .rummy-lobby-summary {
+    padding: 15px;
+  }
+
+  .rummy-lobby-summary-details p {
+    font-size: 20px;
+  }
+
+  .rummy-lobby-start-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rummy-player-count-button,
+  .rummy-lobby-start-button {
+    transition: none;
+  }
+}
+/* =========================================
+   PLAYABLE RUMMY GAME SCREEN
+========================================= */
+
+.rummy-game-screen {
+  min-height: 100vh;
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #fffdf5;
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      rgba(16, 110, 79, 0.42),
+      transparent 55%
+    ),
+    linear-gradient(135deg, #022c22, #031b17 55%, #061f19);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.rummy-game-screen * {
+  box-sizing: border-box;
+}
+
+.rummy-game-heading {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rummy-game-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f4df9b;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.rummy-game-content {
+  width: min(720px, 100%);
+  margin: 65px auto;
+}
+
+.rummy-game-welcome {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.rummy-game-icon {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  color: #f4df9b;
+  border: 1px solid rgba(244, 223, 155, 0.5);
+  border-radius: 22px;
+  background: rgba(214, 173, 85, 0.12);
+}
+
+.rummy-game-eyebrow {
+  color: #d6ad55;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.rummy-game-welcome h1 {
+  margin: 12px 0;
+  color: #f4df9b;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.rummy-game-welcome p:last-child {
+  color: #b8c9c0;
+}
+
+.rummy-game-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.rummy-game-info > div {
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: center;
+  border: 1px solid rgba(244, 223, 155, 0.2);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.rummy-game-info span {
+  color: #b8c9c0;
+  font-size: 0.8rem;
+}
+
+.rummy-game-info strong {
+  color: #f4df9b;
+  font-size: 1rem;
+}
+
+.rummy-game-players {
+  padding: 23px;
+  border: 1px solid rgba(244, 223, 155, 0.2);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.rummy-game-players h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  color: #f4df9b;
+  font-size: 1.1rem;
+}
+
+.rummy-game-player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rummy-game-player {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid rgba(244, 223, 155, 0.13);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.rummy-game-player-avatar {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  color: #17251c;
+  background: linear-gradient(135deg, #f4df9b, #c99a3c);
+  font-weight: 900;
+}
+
+.rummy-game-player > div:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rummy-game-player strong {
+  color: #fffdf5;
+}
+
+.rummy-game-player span {
+  color: #b8c9c0;
+  font-size: 0.78rem;
+}
+
+.rummy-game-host {
+  margin-left: auto;
+  padding: 5px 9px;
+  border-radius: 20px;
+  color: #f4df9b !important;
+  background: rgba(214, 173, 85, 0.13);
+  font-size: 0.68rem !important;
+  font-weight: 800;
+}
+
+.rummy-game-next-note {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid rgba(244, 223, 155, 0.25);
+  border-radius: 14px;
+  background: rgba(214, 173, 85, 0.07);
+}
+
+.rummy-game-next-note strong {
+  color: #f4df9b;
+}
+
+.rummy-game-next-note p {
+  margin-bottom: 0;
+  color: #b8c9c0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .rummy-game-screen {
+    padding: 16px;
+  }
+
+  .rummy-game-content {
+    margin-top: 45px;
+  }
+
+  .rummy-game-info {
+    grid-template-columns: 1fr;
+  }
+
+  .rummy-game-players {
+    padding: 16px;
+  }
+
+  .rummy-game-brand {
+    font-size: 0.9rem;
+  }
+}
+
+/* Light theme support */
+
+:root[data-theme="light"] .rummy-game-screen {
+  color: #173324;
+  background: linear-gradient(135deg, #f3f8f4, #e7f1e9);
+}
+
+:root[data-theme="light"] .rummy-game-welcome h1,
+:root[data-theme="light"] .rummy-game-brand,
+:root[data-theme="light"] .rummy-game-players h2,
+:root[data-theme="light"] .rummy-game-next-note strong {
+  color: #8b651b;
+}
+
+:root[data-theme="light"] .rummy-game-info > div,
+:root[data-theme="light"] .rummy-game-players,
+:root[data-theme="light"] .rummy-game-player {
+  background: #ffffff;
+  border-color: #cbdccf;
+}
+
+:root[data-theme="light"] .rummy-game-player strong {
+  color: #173324;
+}
+
+:root[data-theme="light"] .rummy-game-welcome p:last-child,
+:root[data-theme="light"] .rummy-game-info span,
+:root[data-theme="light"] .rummy-game-next-note p {
+  color: #647b6c;
+}
+
+/* =========================================
+   RUMMY GAMEPLAY CONTROLS AND PLAYING CARDS
+========================================= */
+
+.rummy-table-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rummy-table-content .rummy-game-info {
+  margin-bottom: 0;
+}
+
+.rummy-table-content .rummy-game-players {
+  margin-bottom: 0;
+}
+
+.rummy-deck-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rummy-deck-button {
+  min-height: 125px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid rgba(244, 223, 155, 0.4);
+  border-radius: 15px;
+  color: #f4df9b;
+  background: linear-gradient(145deg, #14513a, #092c21);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+.rummy-deck-button:not(:disabled):hover {
+  transform: translateY(-3px);
+  border-color: #f4df9b;
+}
+
+.rummy-deck-button strong {
+  font-size: 15px;
+}
+
+.rummy-deck-button span {
+  color: #b8c9c0;
+  font-size: 12px;
+}
+
+.rummy-deck-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rummy-phase-label {
+  margin: 16px 0 0;
+  color: #b8c9c0;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Player hand */
+
+.rummy-playing-hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 4px;
+}
+
+.rummy-playing-card {
+  position: relative;
+  width: 64px;
+  height: 94px;
+  flex: 0 0 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d6ad55;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #fffdf5, #f2ead5);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.2);
+  font: inherit;
+  font-size: 21px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.rummy-playing-card .red {
+  color: #c62828;
+}
+
+.rummy-playing-card .black {
+  color: #17251c;
+}
+
+.rummy-playing-card:not(:disabled):hover {
+  transform: translateY(-6px);
+}
+
+.rummy-playing-card.selected {
+  transform: translateY(-12px);
+  border: 2px solid #e9c66b;
+  box-shadow: 0 8px 20px rgba(214, 173, 85, 0.3);
+}
+
+.rummy-playing-card:disabled {
+  cursor: default;
+}
+
+.rummy-card-selected-mark {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  color: #16834b;
+  font-size: 12px;
+}
+
+/* Discard action */
+
+.rummy-discard-button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.rummy-discard-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Turn handoff */
+
+.rummy-handoff-content {
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.rummy-handoff-content .rummy-game-icon {
+  margin-bottom: 20px;
+}
+
+.rummy-handoff-content h1 {
+  color: #f4df9b;
+}
+
+.rummy-handoff-note {
+  max-width: 400px;
+  color: #b8c9c0;
+  line-height: 1.6;
+}
+
+.rummy-handoff-content .rummy-continue-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+/* Light theme */
+
+:root[data-theme="light"] .rummy-deck-button {
+  color: #76571c;
+  background: linear-gradient(145deg, #ffffff, #e9f3eb);
+  border-color: #d6b65f;
+}
+
+:root[data-theme="light"] .rummy-deck-button span,
+:root[data-theme="light"] .rummy-phase-label,
+:root[data-theme="light"] .rummy-handoff-note {
+  color: #647b6c;
+}
+
+:root[data-theme="light"] .rummy-handoff-content h1 {
+  color: #8b651b;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .rummy-deck-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .rummy-deck-button {
+    min-height: 100px;
+  }
+
+  .rummy-playing-hand {
+    gap: 7px;
+  }
+
+  .rummy-playing-card {
+    width: 55px;
+    height: 80px;
+    flex-basis: 55px;
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rummy-deck-button,
+  .rummy-playing-card {
+    transition: none;
+  }
+}
+
+/* Live table, score rail and round summary */
+.rummy-table-content {
+  width: min(1180px, 100%);
+}
+
+.rummy-live-score-panel,
+.rummy-transfer-prompt,
+.rummy-round-scoreboard {
+  padding: clamp(16px, 2.5vw, 24px);
+  border: 1px solid rgba(244, 223, 155, .25);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(7, 74, 52, .9), rgba(5, 43, 32, .94));
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .18), inset 0 1px rgba(255, 255, 255, .06);
+}
+
+.rummy-live-score-heading,
+.rummy-live-score-card,
+.rummy-round-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.rummy-live-score-heading > div,
+.rummy-live-score-card,
+.rummy-transfer-prompt > div:first-of-type {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rummy-live-score-heading strong,
+.rummy-transfer-prompt strong { color: #f4df9b; }
+.rummy-live-score-heading span,
+.rummy-live-score-card small,
+.rummy-transfer-prompt span { color: #b8c9c0; font-size: .82rem; }
+.rummy-live-score-heading > span { color: #f4df9b; font-weight: 750; }
+
+.rummy-live-score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.rummy-live-score-card {
+  align-items: flex-start;
+  padding: 13px;
+  border: 1px solid rgba(255, 255, 255, .09);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .045);
+}
+
+.rummy-live-score-card.active {
+  border-color: rgba(244, 223, 155, .65);
+  background: rgba(214, 173, 85, .12);
+}
+
+.rummy-live-score-card > span { color: #e5eee7; font-size: .85rem; }
+.rummy-live-score-card strong { color: #f4df9b; font-size: 1.15rem; }
+
+.rummy-live-score-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.rummy-live-score-meta span {
+  padding: 7px 10px;
+  border: 1px solid rgba(244, 223, 155, .18);
+  border-radius: 999px;
+  color: #e4eee7;
+  background: rgba(0, 0, 0, .12);
+  font-size: .77rem;
+}
+
+.rummy-transfer-prompt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-color: rgba(244, 223, 155, .5);
+}
+
+.rummy-transfer-prompt > svg { flex: 0 0 auto; color: #f4df9b; }
+.rummy-transfer-prompt .rummy-round-actions { margin-left: auto; }
+.rummy-transfer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.rummy-transfer-controls p { flex: 1 1 320px; color: #b8c9c0; }
+.rummy-round-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+.rummy-round-finished { text-align: center; }
+.rummy-round-finished h1 { color: #f4df9b; }
+.rummy-round-scoreboard { width: min(720px, 100%); margin: 24px auto; text-align: left; }
+.rummy-round-score-row { padding: 13px 0; border-bottom: 1px solid rgba(244, 223, 155, .14); color: #e9f0eb; }
+.rummy-round-score-row:last-child { border-bottom: 0; }
+.rummy-round-score-row b { color: #f4df9b; }
+.rummy-round-actions button { min-height: 42px; }
+.rummy-locked-transfers { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; border: 1px solid rgba(244,223,155,.3); border-radius: 14px; background: rgba(4,55,39,.55); }
+.rummy-locked-transfers > strong { color: #f4df9b; }
+.rummy-locked-transfers > span { color: #b8c9c0; font-size: .82rem; }
+.rummy-locked-transfers > div { display: flex; gap: 7px; }
+.rummy-locked-transfer-card { padding: 7px 10px; border: 1px solid #d6ad55; border-radius: 7px; background: #fffdf5; font-weight: 800; }
+.rummy-locked-transfer-card.red { color: #ba2525; }
+.rummy-locked-transfer-card.black { color: #17251c; }
+
+.rummy-game-player-list { display: none; }
+.rummy-oval-table {
+  position: relative;
+  min-height: clamp(350px, 46vw, 510px);
+  overflow: hidden;
+  border: 9px solid #7d5b2c;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(30, 133, 91, .92), rgba(8, 77, 53, .98) 60%, #06402e 100%);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, .35), inset 0 0 0 3px rgba(242, 214, 145, .65), inset 0 0 38px rgba(0, 0, 0, .22);
+}
+.rummy-oval-table::before {
+  position: absolute;
+  inset: 15px;
+  border: 1px solid rgba(246, 223, 158, .28);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.rummy-table-center {
+  position: absolute;
+  z-index: 1;
+  top: 50%; left: 50%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+  color: #f4df9b;
+  font-size: .78rem;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.rummy-table-center > span { color: #d3e7d9; }
+.rummy-table-piles { display: flex; align-items: center; gap: 22px; margin-bottom: 5px; }
+.rummy-table-pile { display: flex; align-items: center; flex-direction: column; gap: 5px; color: #e6eee7; font-size: .68rem; }
+.rummy-card-back,.rummy-mini-back {
+  display: block;
+  border: 1px solid #e6c66e;
+  border-radius: 6px;
+  background: repeating-linear-gradient(45deg, #07533a 0 4px, #0e714d 4px 7px);
+  box-shadow: 0 4px 8px rgba(0,0,0,.25), inset 0 0 0 2px rgba(245,222,153,.3);
+}
+.rummy-card-back { width: 40px; height: 58px; }
+.rummy-pile-face { display: grid; place-items: center; width: 40px; height: 58px; border: 1px solid #e6c66e; border-radius: 6px; color: #183323; background: #fffdf5; font-weight: 800; }
+.rummy-table-seat {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  width: clamp(105px, 15vw, 145px);
+  padding: 9px 8px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 15px;
+  color: #fffdf5;
+  background: rgba(3, 43, 31, .85);
+  box-shadow: 0 8px 18px rgba(0,0,0,.23);
+  transform: translate(-50%, -50%);
+  transition: border-color .2s ease, box-shadow .2s ease, opacity .2s ease;
+}
+.rummy-table-seat.active { border-color: #f4df9b; box-shadow: 0 0 0 3px rgba(244,223,155,.2), 0 8px 18px rgba(0,0,0,.23); }
+.rummy-table-seat.dropped { opacity: .55; }
+.rummy-seat-avatar { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 4px; border: 1px solid #e6c66e; border-radius: 50%; color: #f4df9b; background: #0d6648; font-weight: 800; }
+.rummy-table-seat > strong { max-width: 100%; overflow: hidden; color: #fffdf5; font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+.rummy-table-seat > span { margin-top: 2px; color: #c1d4c8; font-size: .66rem; }
+.rummy-opponent-cards { display: flex; align-items: center; margin-top: 5px; }
+.rummy-mini-back { width: 13px; height: 19px; margin-left: -5px; border-radius: 3px; }
+.rummy-mini-back:first-child { margin-left: 0; }
+.rummy-opponent-cards small { margin-left: 5px; color: #f4df9b; font-size: .65rem; }
+
+.rummy-playing-card { animation: rummy-card-arrive .3s ease-out both; }
+.rummy-playing-hand .rummy-playing-card:nth-child(2) { animation-delay: .025s; }
+.rummy-playing-hand .rummy-playing-card:nth-child(3) { animation-delay: .05s; }
+.rummy-playing-hand .rummy-playing-card:nth-child(4) { animation-delay: .075s; }
+.rummy-playing-hand .rummy-playing-card:nth-child(5) { animation-delay: .1s; }
+.rummy-playing-hand .rummy-playing-card:nth-child(n+6) { animation-delay: .125s; }
+@keyframes rummy-card-arrive {
+  from { opacity: .55; transform: translateY(10px) rotate(-3deg) scale(.97); }
+  to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+
+:root[data-theme="light"] .rummy-live-score-panel,
+:root[data-theme="light"] .rummy-transfer-prompt,
+:root[data-theme="light"] .rummy-round-scoreboard {
+  color: #173324;
+  background: linear-gradient(145deg, #ffffff, #edf5ee);
+  border-color: #d6c58f;
+}
+:root[data-theme="light"] .rummy-live-score-heading strong,
+:root[data-theme="light"] .rummy-transfer-prompt strong,
+:root[data-theme="light"] .rummy-live-score-card strong,
+:root[data-theme="light"] .rummy-round-score-row b { color: #805d19; }
+:root[data-theme="light"] .rummy-live-score-heading span,
+:root[data-theme="light"] .rummy-live-score-card small,
+:root[data-theme="light"] .rummy-transfer-prompt span,
+:root[data-theme="light"] .rummy-transfer-controls p { color: #647b6c; }
+:root[data-theme="light"] .rummy-live-score-card { background: #f7faf6; border-color: #dce8de; }
+:root[data-theme="light"] .rummy-locked-transfers { background: #f8fbf7; border-color: #d8c990; }
+:root[data-theme="light"] .rummy-locked-transfers > strong { color: #805d19; }
+:root[data-theme="light"] .rummy-locked-transfers > span { color: #647b6c; }
+
+@media (max-width: 640px) {
+  .rummy-live-score-heading,
+  .rummy-transfer-prompt,
+  .rummy-round-score-row { align-items: flex-start; flex-direction: column; }
+  .rummy-transfer-prompt .rummy-round-actions { margin-left: 0; }
+  .rummy-round-score-row { gap: 5px; }
+  .rummy-oval-table { min-height: 370px; border-width: 6px; }
+  .rummy-table-seat { width: 95px; padding: 6px 4px; }
+  .rummy-table-seat > strong { font-size: .68rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rummy-live-score-card,
+  .rummy-round-finished,
+  .rummy-transfer-prompt,
+  .rummy-playing-card { scroll-behavior: auto; animation: none !important; transition: none !important; }
+}
+
+/* ---------- Additions: three game modes, seat type, home links, tutorial skip ---------- */
+
+.rummy-mode-container.rummy-mode-container-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 820px) {
+  .rummy-mode-container.rummy-mode-container-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rummy-mode-card {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.rummy-mode-card:hover {
+  transform: translateY(-4px);
+}
+
+.rummy-seat-type {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 173, 85, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.rummy-seat-type:hover {
+  transform: translateY(-1px);
+}
+
+.rummy-seat-type.is-bot {
+  background: rgba(167, 139, 250, 0.18);
+  border-color: rgba(167, 139, 250, 0.6);
+}
+
+.rummy-home-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.rummy-home-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 173, 85, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.rummy-home-links button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.rummy-tutorial-skip {
+  margin-left: auto;
+  align-self: flex-start;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 173, 85, 0.45);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rummy-tutorial-skip:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Online lobby ---------- */
+
+.rummy-spin {
+  animation: rummy-spin 0.9s linear infinite;
+}
+
+@keyframes rummy-spin {
+  to { transform: rotate(360deg); }
+}
+
+.rummy-online-option:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.rummy-online-option.selected {
+  border-color: var(--rummy-gold, #d6ad55);
+  box-shadow: 0 0 0 1px var(--rummy-gold, #d6ad55);
+}
+
+.rummy-room-share-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rummy-rejoin-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 173, 85, 0.5);
+  background: rgba(214, 173, 85, 0.1);
+}

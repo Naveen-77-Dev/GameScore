@@ -37,6 +37,10 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Address of the online game server (Settings → Secrets and variables
+          # → Actions → Variables). Leave unset to keep online mode as a preview.
+          VITE_GAME_SERVER_URL: ${{ vars.VITE_GAME_SERVER_URL }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
