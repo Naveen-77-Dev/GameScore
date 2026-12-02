@@ -132,7 +132,7 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
       {online.connecting ? <Loader2 size={18} className="rummy-spin" /> : <WifiOff size={18} />}
       <span>
         {online.connecting
-          ? 'Connecting to the game server… (the first connection can take a few seconds)'
+          ? 'Waking up the game server… this can take up to a minute if nobody has played recently.'
           : online.error || 'Not connected. Retrying…'}
       </span>
     </div>

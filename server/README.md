@@ -1,12 +1,12 @@
 # GameScore Rummy — Online Server
 
-The website stays on GitHub Pages. This small Node.js server runs the online
+The website stays on GitHub Pages. This small Node.js server, hosted on Render, runs the online
 games: it holds each room, enforces every rule with the same engine as the web
 app, keeps each player's cards private and runs computer players.
 
 ```
-Phones / browsers  ──HTTPS + WebSocket──▶  Caddy (HTTPS)  ──▶  Node server (port 3001)
-   (GitHub Pages)                          on your Oracle VM in Hyderabad
+Phones / browsers  ──HTTPS + WebSocket──▶  Render free web service (Singapore)
+   (GitHub Pages)                          https://gamescore-rummy.onrender.com
 ```
 
 ---
@@ -30,130 +30,73 @@ room in one and join it from the other.
 
 ---
 
-## Deploy on Oracle Cloud Always Free (Hyderabad)
+## Deploy on Render (free, no card)
 
-Total time: about 30 minutes, once.
+Total time: about 10 minutes, once. Render reads [`render.yaml`](../render.yaml) and sets
+everything up.
 
-### 0. Put the code on `main`
+### 1. Put the code on `main`
 
-The server downloads the code from GitHub, so merge this work into `main` first.
+Render builds from GitHub, so push this work to `main` first.
 
-### 1. Create the Oracle account
+### 2. Create the Render service
 
-1. Go to <https://www.oracle.com/cloud/free/> and sign up.
-2. Choose **India South (Hyderabad)** as the **home region**. This can't be changed later.
-3. A card is needed for identity verification. Always Free resources are not charged.
+1. Go to <https://render.com> and click **Get Started**. Sign up with **GitHub**.
+2. In the dashboard: **New → Blueprint**.
+3. Connect your GitHub account if asked, and pick the **GameScore** repository.
+4. Render shows the `gamescore-rummy` web service (plan **Free**). Click **Apply** / **Deploy Blueprint**.
+5. Wait for the deploy to say **Live** (2–4 minutes). Copy the service address,
+   e.g. `https://gamescore-rummy.onrender.com`. The name can differ if it was taken.
 
-### 2. Create the virtual machine
+Check it: open `https://gamescore-rummy.onrender.com/health`. You should see `{"ok":true,...}`.
 
-1. In the Oracle console: **Compute → Instances → Create instance**.
-2. Name: `gamescore-rummy`.
-3. **Image:** Canonical Ubuntu 24.04 (or 22.04).
-4. **Shape:** click *Change shape* and pick one marked **Always Free-eligible**:
-   - **Ampere VM.Standard.A1.Flex** with 1 OCPU and 6 GB memory (recommended), or
-   - **VM.Standard.E2.1.Micro** (smaller, but plenty for friends' games).
-5. **Networking:** keep "Create new virtual cloud network" and make sure
-   **Assign a public IPv4 address** is on.
-6. **SSH keys:** choose *Generate a key pair* and **download the private key**. Keep it safe.
-7. Click **Create** and wait until it says *Running*. Copy the **Public IP address**.
-
-If you see **"Out of capacity"**, try another availability domain, the other free shape,
-or try again later. Free capacity in a region fills up from time to time.
-
-### 3. Open the web ports in Oracle's network
-
-1. On the instance page, click the **Subnet** link, then the **Default Security List**.
-2. **Add Ingress Rules** twice:
-
-   | Source CIDR | IP Protocol | Destination Port |
-   |---|---|---|
-   | `0.0.0.0/0` | TCP | `80` |
-   | `0.0.0.0/0` | TCP | `443` |
-
-### 4. Get a free web address (needed for HTTPS)
-
-GitHub Pages uses HTTPS, and browsers only allow secure connections from it, so the server needs
-a name with a certificate.
-
-1. Go to <https://www.duckdns.org> and sign in.
-2. Create a sub-domain, e.g. `gamescore-rummy` → `gamescore-rummy.duckdns.org`.
-3. Paste your VM's **public IP** into the *current ip* box and click **update ip**.
-
-### 5. Connect to the VM
-
-From PowerShell on Windows (replace the key path and IP):
-
-```powershell
-ssh -i C:\Users\you\Downloads\ssh-key.key ubuntu@YOUR_PUBLIC_IP
-```
-
-If Windows complains the key file is too open, run this once and try again:
-
-```powershell
-icacls C:\Users\you\Downloads\ssh-key.key /inheritance:r /grant:r "$($env:USERNAME):(R)"
-```
-
-### 6. Install everything with one script
-
-On the VM (replace the domain with yours):
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Naveen-77-Dev/GameScore/main/server/deploy/setup-oracle.sh -o setup.sh
-sudo DOMAIN=gamescore-rummy.duckdns.org bash setup.sh
-```
-
-The script installs Node.js 22, the game server (as a service that restarts by itself),
-and Caddy, which gets a free HTTPS certificate automatically. It also opens ports 80/443
-in the VM's own firewall.
-
-Check it: open `https://gamescore-rummy.duckdns.org/health` in your browser.
-You should see `{"ok":true,...}`. The first visit can take a minute while the certificate is issued.
-
-### 7. Point the website at the server
+### 3. Point the website at the server
 
 1. On GitHub: **repository → Settings → Secrets and variables → Actions → Variables → New repository variable**.
-2. Name: `VITE_GAME_SERVER_URL`, value: `https://gamescore-rummy.duckdns.org`.
+2. Name: `VITE_GAME_SERVER_URL`, value: your Render address (`https://…onrender.com`, no trailing slash).
 3. Go to **Actions → Deploy GameScore to GitHub Pages → Run workflow** (or push to `main`).
 
-### 8. Play
+### 4. Play
 
 Open your GameScore site → **Play Rummy → Online Multiplayer → Create Room**, then tap
-**Share Invitation** and send the link on WhatsApp. Friends who open the link land
-straight on the join screen with the code filled in.
+**Share Invitation** and send the link on WhatsApp.
 
 ---
 
-## Everyday commands (on the VM)
+## How the free plan behaves
 
-```bash
-sudo systemctl status rummy-server               # is it running?
-sudo journalctl -u rummy-server -f               # live logs
-sudo bash /opt/gamescore/server/deploy/update.sh # deploy the latest code from main
-```
+- **It sleeps after 15 minutes with nobody connected.** The next visitor wakes it, which takes
+  about a minute; the lobby shows "Waking up the game server…" meanwhile. It never sleeps
+  during a game, because players are connected.
+- **Rooms live in memory.** Sleeping, redeploying or restarting clears them. Render only
+  redeploys when `server/`, the rules engine or `render.yaml` changes on `main`, so website-only
+  changes don't interrupt games.
+- **750 free hours per month**, which covers one service running all month.
 
-Updating restarts the server, which ends games in progress, so update when nobody is playing.
+Optional: to skip the wake-up wait, create a free job at <https://cron-job.org> that opens
+`https://…onrender.com/health` every 10 minutes. The server then stays awake all the time.
 
 ## Settings
 
-Set these in `/etc/systemd/system/rummy-server.service`, then run
-`sudo systemctl daemon-reload && sudo systemctl restart rummy-server`.
+Change these in Render → your service → **Environment** (the service restarts afterwards).
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PORT` | `3001` | Port the server listens on (Caddy forwards HTTPS to it) |
+| `PORT` | set by Render | Port the server listens on |
 | `ALLOWED_ORIGINS` | `https://naveen-77-dev.github.io` | Websites allowed to connect (comma-separated) |
 | `TURN_SECONDS` | `60` | Time per turn before the server plays automatically |
 | `OFFLINE_TURN_SECONDS` | `20` | Time per turn for a player who has lost connection |
+
+Logs: Render → your service → **Logs**.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| `/health` doesn't load | Check the ingress rules (step 3) and that DuckDNS has the right IP. Check `sudo systemctl status caddy`. |
-| Site says "Can't reach the game server" | Check `VITE_GAME_SERVER_URL` is exactly `https://…` with no trailing slash, then re-run the deploy workflow. |
-| Works on PC, not on a friend's phone | The phone must open the GitHub Pages site (https), not a local address. |
-| Server stopped | `sudo journalctl -u rummy-server -n 100` shows why. It restarts automatically. |
-| VM disappeared after weeks of no use | Oracle can reclaim idle Always Free VMs. Upgrading the account to *Pay As You Go* keeps Always Free resources free and stops idle reclamation. |
+| Deploy fails | Open the deploy's log in Render. It must use the repo root with `npm ci --prefix server` and `node server/index.js`. |
+| `/health` takes about a minute | Normal: the server was asleep. |
+| Site says "Can't reach the game server" | Check `VITE_GAME_SERVER_URL` is exactly `https://….onrender.com` with no trailing slash, then re-run the deploy workflow. |
+| Site connects from localhost but not GitHub Pages | Check `ALLOWED_ORIGINS` matches your GitHub Pages address. |
 
 ## How the game is protected
 

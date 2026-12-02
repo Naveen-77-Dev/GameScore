@@ -1,5 +1,5 @@
-// GameScore Rummy online server.
-//   PORT             port to listen on (default 3001)
+// GameScore Rummy online server (hosted on Render, see render.yaml).
+//   PORT             port to listen on (default 3001; Render sets this itself)
 //   ALLOWED_ORIGINS  comma-separated list of sites allowed to connect,
 //                    e.g. https://naveen-77-dev.github.io  (default: any)
 //   TURN_SECONDS     seconds a player has for each turn (default 60)
@@ -18,7 +18,8 @@ let stats = () => ({});
 
 const httpServer = http.createServer((request, response) => {
   if (request.url === "/health") {
-    response.writeHead(200, { "Content-Type": "application/json" });
+    // The website calls this to wake the server after Render's free tier has put it to sleep.
+    response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     response.end(JSON.stringify({ ok: true, ...stats() }));
     return;
   }

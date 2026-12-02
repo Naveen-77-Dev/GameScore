@@ -76,14 +76,20 @@ export function getSocket() {
   if (socket || !SERVER_URL) return socket;
 
   setState({ connecting: true });
+  // Render's free tier sleeps after 15 idle minutes. A plain HTTP request starts it
+  // waking up (about a minute) while socket.io keeps retrying below.
+  fetch(`${SERVER_URL}/health`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+
   socket = io(SERVER_URL, {
     transports: ["websocket", "polling"],
     reconnectionDelay: 800,
     reconnectionDelayMax: 4000,
-    timeout: 15000,
+    timeout: 20000,
   });
 
+  let everConnected = false;
   socket.on("connect", () => {
+    everConnected = true;
     setState({ connected: true, connecting: false, error: null });
     // Re-attach to our seat after a dropped connection.
     if (state.code) {
@@ -94,7 +100,10 @@ export function getSocket() {
   });
   socket.on("disconnect", () => setState({ connected: false }));
   socket.on("connect_error", () =>
-    setState({ connecting: false, error: "Can't reach the game server. Retrying…" })
+    // Before the first connection, a failure usually means the server is still waking up.
+    everConnected
+      ? setState({ connecting: false, error: "Can't reach the game server. Retrying…" })
+      : setState({ connecting: true, error: null })
   );
   socket.on("room:update", (room) => setState({ room }));
   socket.on("game:state", (game) => setState({ game, room: game.room ?? state.room }));
@@ -105,6 +114,9 @@ export function getSocket() {
 function request(event, data = {}, timeoutMs = 10000) {
   const connection = getSocket();
   if (!connection) return Promise.resolve({ ok: false, message: "Online play is not configured." });
+
+  // socket.io holds messages until connected, so allow for the server waking up.
+  if (!connection.connected) timeoutMs = Math.max(timeoutMs, 90000);
 
   return new Promise((resolve) => {
     const timer = setTimeout(

@@ -1,0 +1,31 @@
+# Render Blueprint for the GameScore Rummy online server.
+# Render → New → Blueprint → pick this repository. See server/README.md.
+
+services:
+  - type: web
+    name: gamescore-rummy
+    runtime: node
+    plan: free
+    # Closest Render region to India.
+    region: singapore
+    branch: main
+    # The server imports the rules engine from src/, so build from the repo root.
+    buildCommand: npm ci --prefix server
+    startCommand: node server/index.js
+    healthCheckPath: /health
+    autoDeploy: true
+    # Only redeploy when server code or the shared rules engine changes.
+    # Redeploying restarts the server, which ends games in progress.
+    buildFilter:
+      paths:
+        - render.yaml
+        - server/**
+        - src/features/playable-rummy/engine/**
+        - src/features/playable-rummy/util/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOWED_ORIGINS
+        value: https://naveen-77-dev.github.io
+      - key: TURN_SECONDS
+        value: "60"
