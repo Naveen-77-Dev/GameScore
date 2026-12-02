@@ -1,10 +1,10 @@
-// "Rotate" button for the game table.
+// The table's single "Full screen" button.
 //
 // Turning it on:
 //   1. goes full screen, hiding the browser's tabs and address bar (where supported),
-//   2. locks the screen to landscape (Android Chrome and most Android browsers),
-//   3. sets `on`, which makes the CSS turn the game sideways while the phone is
-//      still held upright. That covers phones that can't lock (iPhone Safari).
+//   2. on phones and tablets, also locks the screen to landscape (Android browsers),
+//   3. sets `on`, which makes the CSS turn the game sideways while a phone is still
+//      held upright. That covers phones that can't lock or go full screen (iPhone).
 // Turning the phone to landscape by hand always works too: the layout simply fits.
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -12,11 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const fullscreenElement = () =>
   document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
 
-export const canUseFullscreen = () =>
-  typeof document !== "undefined" &&
-  Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
-
-// Phones and tablets, where the "Rotate" button is shown.
+// Phones and tablets, where full screen also turns the game to landscape.
 export const isTouchDevice = () =>
   typeof window !== "undefined" && Boolean(window.matchMedia?.("(hover: none) and (pointer: coarse)").matches);
 
@@ -47,9 +43,8 @@ async function exitFullscreen() {
 async function lockLandscape() {
   try {
     await window.screen?.orientation?.lock?.("landscape");
-    return true;
   } catch {
-    return false;
+    // Not allowed here; the CSS turns the game sideways instead.
   }
 }
 
@@ -61,25 +56,10 @@ function unlockOrientation() {
   }
 }
 
-export function useLandscapeMode() {
+export function useFullscreenMode() {
   const [on, setOn] = useState(false);
-  const [fullscreen, setFullscreen] = useState(() => typeof document !== "undefined" && Boolean(fullscreenElement()));
   const enteredFullscreen = useRef(false);
 
-  // "Full screen" button: hides the browser's tabs and address bar, nothing else.
-  const toggleFullscreen = useCallback(async () => {
-    if (fullscreenElement()) {
-      enteredFullscreen.current = false;
-      unlockOrientation();
-      setOn(false);
-      await exitFullscreen();
-    } else {
-      await enterFullscreen();
-    }
-  }, []);
-
-  // Turning Rotate off only leaves full screen if Rotate was what turned it on;
-  // full screen chosen with the "Full screen" button stays on.
   const disable = useCallback(async () => {
     const leaveFullscreen = enteredFullscreen.current;
     setOn(false);
@@ -89,19 +69,21 @@ export function useLandscapeMode() {
   }, []);
 
   const enable = useCallback(async () => {
+    const touch = isTouchDevice();
     setOn(true);
     // Must run straight from the tap: browsers only allow full screen from a user gesture.
     const result = await enterFullscreen();
     enteredFullscreen.current = result === "entered";
-    if (result !== "failed" && isTouchDevice()) await lockLandscape();
+    if (touch && result !== "failed") await lockLandscape();
+    // On a computer there is nothing else to do if full screen was refused.
+    if (!touch && result === "failed") setOn(false);
   }, []);
 
   const toggle = useCallback(() => (on ? disable() : enable()), [on, enable, disable]);
 
-  // Leaving full screen with the phone's back gesture or Esc also leaves landscape mode.
+  // Leaving full screen with Esc or the phone's back gesture turns the mode off too.
   useEffect(() => {
     const onChange = () => {
-      setFullscreen(Boolean(fullscreenElement()));
       if (!fullscreenElement() && enteredFullscreen.current) {
         enteredFullscreen.current = false;
         unlockOrientation();
@@ -116,14 +98,16 @@ export function useLandscapeMode() {
     };
   }, []);
 
-  // Leaving the table puts the phone back to normal.
+  // Leaving the table puts the screen back to normal.
   useEffect(
     () => () => {
-      unlockOrientation();
-      exitFullscreen();
+      if (enteredFullscreen.current) {
+        unlockOrientation();
+        exitFullscreen();
+      }
     },
     []
   );
 
-  return { on, toggle, enable, disable, fullscreen, toggleFullscreen };
+  return { on, toggle };
 }

@@ -10,7 +10,7 @@ let flightCounter = 0;
 
 // Screen positions are measured on the real screen, but the flight layer is
 // positioned inside the game's viewport box (.rt-viewport), which may also be
-// turned sideways (landscape mode on an upright phone). Convert the measured
+// turned sideways (full screen mode on an upright phone). Convert the measured
 // box into that viewport's own coordinates.
 function toLocalRect(element, rect) {
   const viewport = element.closest?.(".rt-viewport");

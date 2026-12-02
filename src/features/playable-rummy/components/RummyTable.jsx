@@ -19,7 +19,6 @@ import {
   Globe,
   WifiOff,
   Loader2,
-  RotateCw,
   Maximize2,
   Minimize2,
 } from "lucide-react";
@@ -62,7 +61,7 @@ import { getCardLabel, getSuitSymbol, TIMING, BOT_NAMES, AVATARS } from "../util
 import PlayingCard from "./PlayingCard";
 import PlayerHand from "./PlayerHand";
 import FlyingCards, { useFlights } from "./FlyingCards";
-import { useLandscapeMode, isTouchDevice, canUseFullscreen } from "../util/useLandscapeMode";
+import { useFullscreenMode } from "../util/useFullscreenMode";
 import RoundResultModal from "./RoundResultModal";
 import RummyWalletButton from "./RummyWalletButton";
 import {
@@ -131,17 +130,17 @@ function hashRotation(id) {
 // ---------------------------------------------------------------------------
 
 // The table lives in a viewport box that sizes everything from the space the game
-// really has. In landscape mode on an upright phone, that box is turned sideways.
+// really has. In full screen mode on an upright phone, that box is turned sideways.
 export default function RummyTable(props) {
-  const landscape = useLandscapeMode();
+  const fullscreen = useFullscreenMode();
   return (
-    <div className={`rt-viewport ${landscape.on ? "is-landscape-mode" : ""}`}>
-      <RummyTableScreen {...props} landscape={landscape} />
+    <div className={`rt-viewport ${fullscreen.on ? "is-fullscreen-mode" : ""}`}>
+      <RummyTableScreen {...props} fullscreen={fullscreen} />
     </div>
   );
 }
 
-function RummyTableScreen({ gameConfig, onBack, landscape }) {
+function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
   const [config, setConfig] = useState(() => normalizeConfig(gameConfig));
   // Online games are run by the game server; this table only displays them.
   const isOnlineGame = Boolean(gameConfig?.online && gameConfig?.roomCode);
@@ -953,10 +952,6 @@ function RummyTableScreen({ gameConfig, onBack, landscape }) {
   // Render: special screens
   // ---------------------------------------------------------------------------
 
-  const touchDevice = isTouchDevice();
-  // iPhone browsers don't offer full screen for web pages (Add to Home Screen does instead).
-  const fullscreenSupported = canUseFullscreen();
-
   const topbar = (subtitle) => (
     <header className="rt-topbar">
       <button
@@ -976,31 +971,17 @@ function RummyTableScreen({ gameConfig, onBack, landscape }) {
         </div>
       </div>
       <div className="rt-topbar-right">
-        {fullscreenSupported && (
-          <button
-            type="button"
-            className={`rt-icon-btn rt-rotate-btn ${landscape.fullscreen ? "is-on" : ""}`}
-            onClick={landscape.toggleFullscreen}
-            aria-pressed={landscape.fullscreen}
-            aria-label={landscape.fullscreen ? "Exit full screen" : "Full screen"}
-            title={landscape.fullscreen ? "Exit full screen" : "Full screen: hide the browser's tabs and address bar"}
-          >
-            {landscape.fullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-            <span>{landscape.fullscreen ? "Exit full screen" : "Full screen"}</span>
-          </button>
-        )}
-        {touchDevice && (
-          <button
-            type="button"
-            className={`rt-icon-btn rt-rotate-btn ${landscape.on ? "is-on" : ""}`}
-            onClick={landscape.toggle}
-            aria-pressed={landscape.on}
-            aria-label={landscape.on ? "Turn back to portrait" : "Rotate to landscape"}
-          >
-            <RotateCw size={17} />
-            <span>{landscape.on ? "Portrait" : "Rotate"}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          className={`rt-icon-btn rt-fullscreen-btn ${fullscreen.on ? "is-on" : ""}`}
+          onClick={fullscreen.toggle}
+          aria-pressed={fullscreen.on}
+          aria-label={fullscreen.on ? "Exit full screen" : "Full screen"}
+          title={fullscreen.on ? "Exit full screen" : "Full screen (turns phones to landscape)"}
+        >
+          {fullscreen.on ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+          <span>{fullscreen.on ? "Exit" : "Full screen"}</span>
+        </button>
         <RummyWalletButton />
       </div>
     </header>
@@ -1105,11 +1086,18 @@ function RummyTableScreen({ gameConfig, onBack, landscape }) {
           <div className="rt-table" key={round.id}>
             <div className="rt-felt-ring" />
 
+            {/* Opponents sit outside the table's rim so they never cover the decks.
+                --sx/--sy is each seat's direction from the table's centre; on narrow
+                screens the CSS lines them up in a row above the table instead. */}
+            <div className="rt-opponents">
             {opponents.map((player, index) => {
               const angle = 150 + (240 * (index + 1)) / (opponents.length + 1);
               const radians = (angle * Math.PI) / 180;
-              const x = 50 + Math.cos(radians) * 46;
-              const y = 50 + Math.sin(radians) * 47;
+              const sx = Math.cos(radians);
+              const sy = Math.sin(radians);
+              // How far the seat is pushed outward past the rim along each axis
+              // (strengthened so diagonal seats clear the curve completely).
+              const push = (value) => Math.max(-1, Math.min(1, value * 1.6)).toFixed(3);
               const active = player.id === round.currentPlayerId && playing;
               const seatMeta = meta[player.name] ?? {};
               return (
@@ -1117,7 +1105,13 @@ function RummyTableScreen({ gameConfig, onBack, landscape }) {
                   key={player.id}
                   ref={(element) => { seatRefs.current[player.id] = element; }}
                   className={`rt-seat ${active ? "is-active" : ""} ${player.dropped ? "is-dropped" : ""} ${seatMeta.connected === false ? "is-offline" : ""}`}
-                  style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${index * 90}ms` }}
+                  style={{
+                    "--sx": sx.toFixed(3),
+                    "--sy": sy.toFixed(3),
+                    "--kx": push(sx),
+                    "--ky": push(sy),
+                    animationDelay: `${index * 90}ms`,
+                  }}
                 >
                   <div className="rt-seat-avatar">
                     <span>{seatMeta.avatar ?? player.name[0]}</span>
@@ -1148,6 +1142,7 @@ function RummyTableScreen({ gameConfig, onBack, landscape }) {
                 </div>
               );
             })}
+            </div>
 
             {/* CENTER */}
             <div className="rt-center">

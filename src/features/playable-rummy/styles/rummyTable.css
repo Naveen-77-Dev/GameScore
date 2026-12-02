@@ -20,11 +20,11 @@
   background: #021712;
 }
 
-/* Landscape mode on a phone held upright: turn the game sideways so it fills
+/* Full screen mode on a phone held upright: turn the game sideways so it fills
    the screen as if the phone were rotated (used where the browser can't lock
    the orientation, such as iPhone Safari). */
 @media (orientation: portrait) and (hover: none) {
-  .rt-viewport.is-landscape-mode {
+  .rt-viewport.is-fullscreen-mode {
     position: fixed;
     top: 0;
     left: 0;
@@ -37,16 +37,16 @@
   }
 
   /* The notch and home bar now sit at the game's left and right edges. */
-  .rt-viewport.is-landscape-mode .rt-screen {
+  .rt-viewport.is-fullscreen-mode .rt-screen {
     padding-left: env(safe-area-inset-top, 0px);
     padding-right: env(safe-area-inset-bottom, 0px);
   }
 
-  .rt-viewport.is-landscape-mode .rt-topbar {
+  .rt-viewport.is-fullscreen-mode .rt-topbar {
     padding-top: 6px;
   }
 
-  .rt-viewport.is-landscape-mode .rt-dock {
+  .rt-viewport.is-fullscreen-mode .rt-dock {
     padding-bottom: 6px;
   }
 }
@@ -168,12 +168,16 @@
 }
 
 .rt-table-wrap {
+  /* Room around the table for the opponents' seats (height above, width beside). */
+  --seat-h: 62px;
+  --seat-w: 150px;
+
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 0;
-  padding: 34px 40px;
+  padding: calc(var(--seat-h) + 20px) calc(var(--seat-w) + 18px) 12px;
   container-type: size;
 }
 
@@ -214,25 +218,60 @@
 
 /* ---------- seats ---------- */
 
-.rt-seat {
+/* Opponents sit just outside the table's rim. Each seat is anchored on the rim
+   in its direction (--sx, --sy) and pushed outward by its own size (--kx, --ky),
+   so it never covers the decks in the middle. */
+.rt-opponents {
   position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  inset: 0;
   z-index: 3;
+  pointer-events: none;
+}
+
+.rt-seat {
+  /* Clears the wooden rim and its shadow rings. */
+  --seat-gap: calc(clamp(8px, 1.4cqw, 16px) + 8px);
+
+  position: absolute;
+  left: calc(50% + var(--sx) * 50%);
+  top: calc(50% + var(--sy) * 50%);
+  translate:
+    calc(-50% + var(--kx) * 50% + var(--sx) * var(--seat-gap))
+    calc(-50% + var(--ky) * 50% + var(--sy) * var(--seat-gap));
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "avatar info"
+    "avatar cards";
+  align-items: center;
+  column-gap: 7px;
+  row-gap: 3px;
+  pointer-events: auto;
   animation: rt-seat-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rt-seat .rt-seat-avatar {
+  grid-area: avatar;
+}
+
+.rt-seat .rt-seat-info {
+  grid-area: info;
+  align-items: flex-start;
+}
+
+.rt-seat .rt-seat-cards {
+  grid-area: cards;
+  padding-left: 3px;
 }
 
 .rt-seat-avatar {
   position: relative;
-  width: clamp(40px, 4.4cqw, 54px);
-  height: clamp(40px, 4.4cqw, 54px);
+  width: clamp(36px, 4cqw, 48px);
+  height: clamp(36px, 4cqw, 48px);
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font-size: clamp(20px, 2.3cqw, 28px);
+  font-size: clamp(18px, 2.1cqw, 25px);
   background: radial-gradient(circle at 35% 30%, #1f5c45, #062b1f);
   border: 2px solid var(--gold);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
@@ -293,12 +332,12 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: 26px;
+  height: 22px;
 }
 
 .rt-seat-cards i {
-  width: 17px;
-  height: 24px;
+  width: 15px;
+  height: 21px;
   margin-left: -10px;
   border-radius: 3px;
   background: repeating-linear-gradient(45deg, #7f1d1d 0 3px, #991b1b 3px 6px);
@@ -1519,8 +1558,8 @@
 }
 
 @keyframes rt-seat-in {
-  from { opacity: 0; transform: translate(-50%, -30%) scale(0.7); }
-  to { opacity: 1; transform: translate(-50%, -50%); }
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes rt-mini-in {
@@ -1733,10 +1772,6 @@
     justify-content: center;
   }
 
-  .rt-table-wrap {
-    padding: 26px 16px;
-  }
-
   .rt-table {
     width: min(100%, calc(100cqh * 1.05));
     aspect-ratio: 1.05;
@@ -1784,6 +1819,78 @@
   }
 }
 
+/* Portrait (phones held upright, tablets in portrait): there is no room beside
+   the table, so the opponents line up in a row just above it, in seat order. */
+@container rt (orientation: portrait) {
+  .rt-table-wrap {
+    --seat-h: 72px;
+    padding: calc(var(--seat-h) + 12px) 10px 10px;
+  }
+
+  /* A rounder table uses the tall space better. */
+  .rt-table {
+    width: min(100%, calc(100cqh * 1.15));
+    aspect-ratio: 1.15;
+  }
+
+  .rt-opponents {
+    inset: auto 0 calc(100% + 10px) 0;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .rt-seat {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+    min-width: 0;
+    grid-template-columns: minmax(0, auto);
+    grid-template-areas:
+      "avatar"
+      "info"
+      "cards";
+    justify-items: center;
+    row-gap: 2px;
+  }
+
+  .rt-seat .rt-seat-info {
+    align-items: center;
+    max-width: 84px;
+    padding: 1px 7px;
+  }
+
+  .rt-seat-info strong {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11.5px;
+  }
+
+  .rt-seat-info small {
+    display: none;
+  }
+
+  .rt-seat-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+
+  .rt-seat .rt-seat-cards {
+    height: 16px;
+    padding-left: 0;
+  }
+
+  .rt-seat-cards i {
+    width: 11px;
+    height: 15px;
+    margin-left: -8px;
+  }
+}
+
 /* Short screens (phones in landscape): everything on one screen, no scrolling.
    Slim top bar; the hand takes the full width on the left, and your name,
    hints and buttons sit in a column on the right. */
@@ -1825,7 +1932,9 @@
   }
 
   .rt-table-wrap {
-    padding: 16px 40px 18px;
+    --seat-h: 34px;
+    --seat-w: 104px;
+    padding: calc(var(--seat-h) + 14px) calc(var(--seat-w) + 14px) 6px;
   }
 
   /* A wider, flatter table so the seats spread out sideways instead of
@@ -1836,7 +1945,8 @@
   }
 
   .rt-seat {
-    gap: 2px;
+    column-gap: 5px;
+    row-gap: 1px;
   }
 
   .rt-seat-avatar {
@@ -2004,7 +2114,7 @@
   }
 }
 
-.rt-rotate-btn.is-on {
+.rt-fullscreen-btn.is-on {
   border-color: var(--gold);
   color: var(--gold-light);
 }
