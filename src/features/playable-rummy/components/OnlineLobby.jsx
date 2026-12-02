@@ -16,10 +16,12 @@ import {
   Shuffle,
   WifiOff,
   Loader2,
-  UserMinus
+  UserMinus,
+  Coins
 } from 'lucide-react'
 
 import RummyWalletButton from './RummyWalletButton'
+import { useAccount } from '../account/accountStore'
 import {
   useOnline,
   getSocket,
@@ -39,6 +41,9 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
   const [playerCount, setPlayerCount] = useState(4)
   const [scoreLimit, setScoreLimit] = useState(101)
   const [isPublic, setIsPublic] = useState(true)
+  const [entryFee, setEntryFee] = useState(0)
+  const account = useAccount()
+  const isGoogle = account.kind === 'google'
   const [joinCode, setJoinCode] = useState(initialJoinCode)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
@@ -65,7 +70,7 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
   }
 
   const handleCreate = async () => {
-    const reply = await run(() => createRoom(profile, { maxPlayers: playerCount, scoreLimit, isPublic }))
+    const reply = await run(() => createRoom(profile, { maxPlayers: playerCount, scoreLimit, isPublic, entryFee: isGoogle ? entryFee : 0 }))
     if (reply?.ok) setScreen('waiting')
   }
 
@@ -225,6 +230,27 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
               </div>
 
               <div className="rummy-lobby-field">
+                <label htmlFor="online-entry-fee">Entry Fee Per Player</label>
+                <select
+                  id="online-entry-fee"
+                  value={isGoogle ? entryFee : 0}
+                  disabled={!isGoogle}
+                  onChange={(event) => setEntryFee(Number(event.target.value))}
+                >
+                  {[0, 10, 25, 50, 100, 200].map((fee) => (
+                    <option key={fee} value={fee}>{fee === 0 ? 'Free room' : `${fee} Coins`}</option>
+                  ))}
+                </select>
+                <p className="rummy-lobby-hint">
+                  {!isGoogle
+                    ? 'Coin rooms are for Google players. Sign in with Google from your profile to create one.'
+                    : entryFee > 0
+                      ? `Every player pays ${entryFee} coins when the match starts. The winner takes the whole pool. Only Google players can join.`
+                      : 'No coins needed. Anyone can join, including guests.'}
+                </p>
+              </div>
+
+              <div className="rummy-lobby-field">
                 <label>Who can join</label>
                 <div className="rummy-online-options">
                   <button
@@ -322,6 +348,16 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
                   {copied === 'code' ? 'Copied' : 'Copy Code'}
                 </button>
               </div>
+
+              {room.settings?.entryFee > 0 && (
+                <div className="rummy-room-fee">
+                  <Coins size={18} />
+                  <span>
+                    Entry fee <strong>{room.settings.entryFee} coins</strong> per player · winner takes{' '}
+                    <strong>{(room.settings.entryFee * seats.filter((seat) => !seat.isBot).length).toLocaleString('en-IN')} coins</strong>
+                  </span>
+                </div>
+              )}
 
               <div className="rummy-room-share-actions">
                 <button type="button" onClick={share}>

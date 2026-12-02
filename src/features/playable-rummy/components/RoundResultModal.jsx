@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Trophy, RefreshCw, LogOut, Crown, Skull, Coins } from "lucide-react";
 import PlayingCard from "./PlayingCard";
+import { getRoundTags } from "../engine/roundTags";
 
 const CONFETTI_COLORS = ["#f4df9b", "#d6ad55", "#34d399", "#f87171", "#60a5fa", "#fffdf5"];
 
@@ -56,6 +57,8 @@ export default function RoundResultModal({
   const winningGroups = round.declaration?.groups ?? [];
   const wild = round.hiddenWildJoker;
   const wildCard = wild ? { id: "wild-preview", type: "normal", rank: wild.rank, suit: wild.suit } : null;
+
+  const tags = getRoundTags(round);
 
   const rows = [...round.players].sort((a, b) => {
     if (a.id === round.winnerId) return -1;
@@ -150,6 +153,20 @@ export default function RoundResultModal({
                       </em>
                     )}
                   </small>
+                  {tags[player.id]?.length > 0 && (
+                    <div className="rt-result-tags">
+                      {tags[player.id].map((tag, tagIndex) => (
+                        <span
+                          key={tag.key}
+                          className={`rt-fun-tag tag-${tag.key}`}
+                          title={tag.text}
+                          style={{ animationDelay: `${0.6 + index * 0.09 + tagIndex * 0.12}s` }}
+                        >
+                          <span aria-hidden="true">{tag.emoji}</span> {tag.title}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   <div className="rt-progress">
                     <i style={{ width: `${percent}%` }} />
                   </div>

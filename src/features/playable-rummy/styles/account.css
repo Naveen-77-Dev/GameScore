@@ -1,0 +1,342 @@
+/* Sign-in, profile and stats screens (same look as the profile card). */
+
+.rummy-signin-gift {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px 0 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  color: #f4df9b;
+  background: rgba(214, 173, 85, 0.12);
+  border: 1px solid rgba(214, 173, 85, 0.35);
+  font-size: 14.5px;
+}
+
+.rummy-signin-gift svg {
+  flex: none;
+}
+
+.rummy-google-button,
+.rummy-guest-button {
+  width: 100%;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 13px;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.2s, background 0.2s;
+}
+
+.rummy-google-button {
+  color: #1f1f1f;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.rummy-guest-button {
+  color: #f4df9b;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 223, 155, 0.35);
+}
+
+.rummy-guest-button.is-subtle {
+  color: #b8c9c0;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.rummy-google-button:not(:disabled):hover,
+.rummy-guest-button:not(:disabled):hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.rummy-google-button:disabled,
+.rummy-guest-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.rummy-signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: #8fa89c;
+  font-size: 13px;
+}
+
+.rummy-signin-divider::before,
+.rummy-signin-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(244, 223, 155, 0.18);
+}
+
+.rummy-signin-error {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+/* ---------- profile ---------- */
+
+.rummy-account-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 22px;
+  text-align: center;
+}
+
+.rummy-account-head h1 {
+  margin: 0;
+  color: #fffdf5;
+  font-size: clamp(22px, 5vw, 28px);
+}
+
+.rummy-account-avatar {
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 44px;
+  background: radial-gradient(circle at 35% 30%, #1f5c45, #062b1f);
+  border: 2px solid #d5b45b;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+.rummy-account-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: #b8c9c0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rummy-account-badge.is-google {
+  color: #dcebe2;
+}
+
+.rummy-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rummy-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 6px;
+  border-radius: 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(244, 223, 155, 0.16);
+}
+
+.rummy-stat svg {
+  color: #d6ad55;
+}
+
+.rummy-stat strong {
+  color: #fffdf5;
+  font-size: clamp(20px, 4.6vw, 26px);
+  line-height: 1.1;
+}
+
+.rummy-stat span {
+  color: #8fa89c;
+  font-size: 11.5px;
+}
+
+.rummy-winrate {
+  margin: 16px 0 4px;
+}
+
+.rummy-winrate-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.rummy-winrate-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #34d399, #f4df9b);
+  transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rummy-winrate small {
+  display: block;
+  margin-top: 6px;
+  color: #8fa89c;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.rummy-account-upgrade {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(244, 223, 155, 0.3);
+}
+
+.rummy-account-upgrade p {
+  margin: 0 0 12px;
+  color: #dcebe2;
+  font-size: 14px;
+}
+
+.rummy-account-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ---------- home screen extras ---------- */
+
+.rummy-profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 180px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  color: #fffdf5;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(244, 223, 155, 0.3);
+}
+
+.rummy-profile-chip > span:first-child {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  font-size: 17px;
+  background: radial-gradient(circle at 35% 30%, #1f5c45, #062b1f);
+}
+
+.rummy-profile-chip > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rummy-welcome-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(560px, 100%);
+  margin: 0 auto 20px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 14px;
+  color: #f4df9b;
+  text-align: left;
+  background: linear-gradient(135deg, rgba(214, 173, 85, 0.2), rgba(52, 211, 153, 0.12));
+  border: 1px solid rgba(214, 173, 85, 0.45);
+  animation: rummy-notice-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rummy-welcome-notice span {
+  flex: 1;
+  font-size: 14.5px;
+}
+
+.rummy-welcome-notice button {
+  flex: none;
+  border: 0;
+  padding: 4px;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.rummy-account-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: #d6ad55;
+}
+
+@keyframes rummy-notice-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 520px) {
+  .rummy-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rummy-account-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .rummy-profile-chip {
+    max-width: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rummy-welcome-notice {
+    animation: none;
+  }
+}
+
+/* ---------- online coin rooms ---------- */
+
+.rummy-lobby-hint {
+  margin: 6px 0 0;
+  color: #8fa89c;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.rummy-room-fee {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: #f4df9b;
+  font-size: 13.5px;
+  text-align: left;
+  background: rgba(214, 173, 85, 0.12);
+  border: 1px solid rgba(214, 173, 85, 0.35);
+}
+
+.rummy-room-fee svg {
+  flex: none;
+}

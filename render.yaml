@@ -29,3 +29,7 @@ services:
         value: https://naveen-77-dev.github.io
       - key: TURN_SECONDS
         value: "60"
+      # Turns on online coin rooms: paste the whole Firebase service account
+      # JSON key in Render → Environment (kept secret, never in the code).
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false

@@ -7,15 +7,28 @@ import {
   ArrowLeft,
   Bot,
   BookOpen,
-  UserCog
+  UserCog,
+  Gift,
+  X,
+  Loader2
 } from 'lucide-react'
 
 import RummyLobby from './RummyLobby'
 import GuestProfile from './GuestProfile'
 import Tutorial from './Tutorial'
 import RummyWalletButton from './RummyWalletButton'
+import SignInScreen from './SignInScreen'
+import ProfileScreen from './ProfileScreen'
 
-import { claimWelcomeBonus, spendCoins } from '../engine/walletManager'
+import { spendCoins } from '../engine/walletManager'
+import {
+  useAccount,
+  continueAsGuest,
+  updateProfile,
+  clearNotice,
+  recordGameStarted
+} from '../account/accountStore'
+import '../styles/account.css'
 import {
   isOnlineAvailable,
   getSavedRoomCode,
@@ -32,7 +45,6 @@ function readInviteCode() {
   }
 }
 
-const PROFILE_KEY = 'gamescore_rummy_profile'
 const TUTORIAL_KEY = 'gamescore_rummy_tutorial_done'
 
 function readStorage(key, fallback) {
@@ -77,12 +89,12 @@ const MODES = [
 ]
 
 export default function RummyHome({ onBack, onSelectMode }) {
+  const account = useAccount()
+  const profile = account.profile
   const [inviteCode] = useState(readInviteCode)
-  const [profile, setProfile] = useState(() => readStorage(PROFILE_KEY, null))
   const [selectedMode, setSelectedMode] = useState(inviteCode ? 'online' : null)
-  const [screen, setScreen] = useState(() =>
-    inviteCode ? (readStorage(PROFILE_KEY, null) ? 'lobby' : 'profile') : 'modes'
-  )
+  // An invite link goes straight to the room once the player is signed in.
+  const [screen, setScreen] = useState(() => (inviteCode ? 'lobby' : 'modes'))
   const [pendingConfig, setPendingConfig] = useState(null)
   const [afterProfile, setAfterProfile] = useState('lobby')
   const [rejoinCode, setRejoinCode] = useState(() =>
@@ -122,10 +134,13 @@ export default function RummyHome({ onBack, onSelectMode }) {
       if (!payment.success) return payment
     }
 
+    const matchId = `M-${Date.now().toString(36)}`
+    if (!config.isPreview && !config.online) recordGameStarted(`offline-${matchId}`)
+
     onSelectMode?.({
       ...config,
       profile,
-      matchId: `M-${Date.now().toString(36)}`
+      matchId
     })
 
     return { success: true }
@@ -141,11 +156,11 @@ export default function RummyHome({ onBack, onSelectMode }) {
     setScreen('lobby')
   }
 
+  // New guests get their name, avatar and welcome coins; signed-in players
+  // just update their name and avatar.
   const handleProfileContinue = (nextProfile) => {
-    setProfile(nextProfile)
-    writeStorage(PROFILE_KEY, nextProfile)
-    claimWelcomeBonus()
-    window.dispatchEvent(new Event('gamescore-wallet-updated'))
+    if (account.kind === 'google' || (account.kind === 'guest' && profile)) updateProfile(nextProfile)
+    else continueAsGuest(nextProfile)
     setScreen(afterProfile)
   }
 
@@ -173,6 +188,44 @@ export default function RummyHome({ onBack, onSelectMode }) {
     setPendingConfig(null)
   }
 
+  // ----- account gate: sign in (Google) or play as a guest first -----
+
+  if (!account.ready) {
+    return (
+      <main className="rummy-account-loading" aria-busy="true">
+        <Loader2 size={34} className="rummy-spin" />
+      </main>
+    )
+  }
+
+  if (!account.kind || !profile) {
+    if (screen === 'guest-setup' || (account.kind === 'guest' && !profile)) {
+      return (
+        <GuestProfile
+          initialProfile={profile}
+          onBack={() => setScreen(inviteCode ? 'lobby' : 'modes')}
+          onContinue={(nextProfile) => {
+            continueAsGuest(nextProfile)
+            setScreen(inviteCode ? 'lobby' : 'modes')
+          }}
+        />
+      )
+    }
+    return <SignInScreen onBack={onBack} onGuest={() => setScreen('guest-setup')} />
+  }
+
+  if (screen === 'account') {
+    return (
+      <ProfileScreen
+        onBack={() => setScreen('modes')}
+        onEdit={() => {
+          setAfterProfile('account')
+          setScreen('profile')
+        }}
+      />
+    )
+  }
+
   if (screen === 'tutorial') {
     return (
       <Tutorial
@@ -187,8 +240,9 @@ export default function RummyHome({ onBack, onSelectMode }) {
   if (screen === 'profile') {
     return (
       <GuestProfile
+        editing
         initialProfile={profile}
-        onBack={() => setScreen('modes')}
+        onBack={() => setScreen(afterProfile === 'account' ? 'account' : 'modes')}
         onContinue={handleProfileContinue}
       />
     )
@@ -219,6 +273,15 @@ export default function RummyHome({ onBack, onSelectMode }) {
         </button>
 
         <div className="rummy-home-header-actions">
+          <button
+            type="button"
+            className="rummy-profile-chip"
+            onClick={() => setScreen('account')}
+            aria-label="My profile and stats"
+          >
+            <span>{profile.avatar}</span>
+            <span>{profile.name}</span>
+          </button>
           <RummyWalletButton />
         </div>
       </header>
@@ -237,6 +300,20 @@ export default function RummyHome({ onBack, onSelectMode }) {
               : 'Every card tells a story. Every move matters.'}
           </p>
         </div>
+
+        {account.notice && (
+          <div className="rummy-welcome-notice" role="status">
+            <Gift size={22} />
+            <span>
+              {account.notice.type === 'moved'
+                ? `Your guest coins (${account.notice.amount.toLocaleString('en-IN')}) and stats are now saved in your Google account.`
+                : `Welcome! ${account.notice.amount.toLocaleString('en-IN')} free coins have been added to your wallet.`}
+            </span>
+            <button type="button" onClick={clearNotice} aria-label="Dismiss">
+              <X size={18} />
+            </button>
+          </div>
+        )}
 
         {rejoinCode && (
           <div className="rummy-rejoin-banner">
@@ -281,14 +358,8 @@ export default function RummyHome({ onBack, onSelectMode }) {
           <button type="button" onClick={() => setScreen('tutorial')}>
             <BookOpen size={16} /> How to play
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setAfterProfile('modes')
-              setScreen('profile')
-            }}
-          >
-            <UserCog size={16} /> {profile ? 'Edit profile' : 'Create profile'}
+          <button type="button" onClick={() => setScreen('account')}>
+            <UserCog size={16} /> My profile &amp; stats
           </button>
         </div>
 

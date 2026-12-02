@@ -1,9 +1,13 @@
 // Room management and the Socket.io protocol for online Rummy.
 //
 // Client -> server (all with an acknowledgement callback):
-//   room:create  { token, name, avatar, maxPlayers, scoreLimit, isPublic }
-//   room:join    { token, name, avatar, code }
-//   room:random  { token, name, avatar }
+//   room:create  { token, name, avatar, idToken?, maxPlayers, scoreLimit, isPublic, entryFee }
+//   room:join    { token, name, avatar, idToken?, code }
+//   room:random  { token, name, avatar, idToken? }
+//
+// idToken is a Google player's Firebase ID token. Coin rooms (entryFee > 0)
+// only seat Google players: the server takes each player's fee when a match
+// starts and pays the whole pool to the match winner.
 //   room:sync    { token, code }            reattach after reload / reconnect
 //   room:leave   {}
 //   room:addBot  {}   room:removeBot {}     host only, before the game starts
@@ -25,6 +29,7 @@ import {
   getStanding,
   viewFor,
 } from "./game.js";
+import { coinsEnabled, verifyPlayer, getBalance, chargeEntryFees, payPrize } from "./accounts.js";
 
 const TURN_MS = Number(process.env.TURN_SECONDS || 60) * 1000;
 const OFFLINE_TURN_MS = Number(process.env.OFFLINE_TURN_SECONDS || 20) * 1000;
@@ -35,6 +40,7 @@ const WAITING_SEAT_TIMEOUT_MS = 2 * 60 * 1000;
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOT_NAMES = ["Aria", "Bolt", "Cosmo", "Dexa", "Echo", "Fynn"];
 const SCORE_LIMITS = [101, 151, 201, 251];
+const ENTRY_FEES = [0, 10, 25, 50, 100, 200];
 
 const rooms = new Map();
 
@@ -86,6 +92,7 @@ function publicRoom(room) {
       left: Boolean(seat.left),
       connected: seat.isBot || seat.sockets.size > 0,
       isHost: seat.token === room.hostToken,
+      signedIn: Boolean(seat.uid),
     })),
   };
 }
@@ -103,6 +110,8 @@ export function createRoomServer(io) {
     return {
       code: room.code,
       seq: room.seq,
+      matchId: room.matchId ?? null,
+      coins: room.coins ? { fee: room.coins.fee, pool: room.coins.pool } : null,
       you: me?.id ?? null,
       round: viewFor(round, seat.name),
       lastAction: action,
@@ -174,7 +183,58 @@ export function createRoomServer(io) {
     room.seq += 1;
     touch(room);
     schedule(room);
+    settlePrize(room);
     emitGame(room);
+  };
+
+  // When a coin match ends, the whole pool goes to the winner (once). A winner
+  // who left (now played by the computer) or a computer player gets nothing.
+  const settlePrize = (room) => {
+    const standing = room.round?.status === "completed" ? getStanding(room.round) : null;
+    if (!standing?.matchOver || !room.coins || room.coins.settled) return;
+    room.coins.settled = true;
+    const seat = room.seats.find((item) => item.name === standing.matchWinner?.name);
+    if (!seat || seat.isBot || !seat.uid) return;
+    payPrize(seat.uid, room.coins.pool, room.matchId).catch((error) =>
+      console.error(`[${room.code}] prize payment failed:`, error.message)
+    );
+  };
+
+  // Start a match: take entry fees in a coin room, then deal the first round.
+  const startMatch = async (room) => {
+    const fee = room.settings.entryFee || 0;
+    const matchId = `${room.code}-${Date.now().toString(36)}`;
+    let coins = null;
+    if (fee > 0) {
+      const payers = humanSeats(room).map((seat) => ({ uid: seat.uid, name: seat.name }));
+      if (payers.some((payer) => !payer.uid)) {
+        throw new Error("Everyone in a coin room must be signed in with Google.");
+      }
+      await chargeEntryFees(payers, fee, matchId);
+      coins = { fee, pool: fee * payers.length, settled: false };
+    }
+    if (!rooms.has(room.code)) return;
+    room.matchId = matchId;
+    room.coins = coins;
+    room.round = buildRound({ names: room.seats.map((seat) => seat.name), scoreLimit: room.settings.scoreLimit });
+    room.status = "playing";
+    room.lastAction = { type: "start" };
+    room.seq += 1;
+    touch(room);
+    schedule(room);
+    emitRoom(room);
+    emitGame(room);
+  };
+
+  // Only one start at a time per room (fees are being taken meanwhile).
+  const startOnce = async (room) => {
+    if (room.starting) throw new Error("The match is already starting…");
+    room.starting = true;
+    try {
+      await startMatch(room);
+    } finally {
+      room.starting = false;
+    }
   };
 
   // Computer turn, or an automatic move for a human who timed out.
@@ -256,13 +316,24 @@ export function createRoomServer(io) {
     return found;
   };
 
-  const joinRoom = (socket, room, { token, name, avatar }) => {
+  // Coin rooms only seat Google players who can afford the entry fee.
+  const checkCanJoin = async (room, token, uid) => {
+    const fee = room.settings.entryFee || 0;
+    if (fee === 0 || seatOf(room, token)) return;
+    if (!uid) throw new Error(`This room has a ${fee}-coin entry fee. Sign in with Google to join.`);
+    if (room.seats.some((seat) => seat.uid === uid)) throw new Error("You're already in this room on another device.");
+    if ((await getBalance(uid)) < fee) throw new Error(`You need ${fee} coins to join this room.`);
+  };
+
+  const joinRoom = (socket, room, { token, name, avatar, uid = null }) => {
     let seat = seatOf(room, token);
+    if (seat && uid && !seat.uid) seat.uid = uid;
     if (!seat) {
       if (room.status !== "waiting") throw new Error("This game has already started.");
       if (room.seats.length >= room.settings.maxPlayers) throw new Error("This room is full.");
       seat = {
         token,
+        uid,
         name: uniqueName(room, cleanName(name)),
         avatar: cleanAvatar(avatar),
         isBot: false,
@@ -285,24 +356,31 @@ export function createRoomServer(io) {
 
   io.on("connection", (socket) => {
     const handle = (event, fn) => {
-      socket.on(event, (data, ack) => {
+      socket.on(event, async (data, ack) => {
         const reply = typeof ack === "function" ? ack : () => {};
         try {
-          reply(fn(data ?? {}) ?? { ok: true });
+          reply((await fn(data ?? {})) ?? { ok: true });
         } catch (error) {
           reply({ ok: false, message: error.message || "Something went wrong." });
         }
       });
     };
 
-    handle("room:create", (data) => {
+    handle("room:create", async (data) => {
       const token = cleanToken(data.token);
       const maxPlayers = Math.min(6, Math.max(2, Number(data.maxPlayers) || 4));
       const scoreLimit = SCORE_LIMITS.includes(Number(data.scoreLimit)) ? Number(data.scoreLimit) : 101;
+      const entryFee = ENTRY_FEES.includes(Number(data.entryFee)) ? Number(data.entryFee) : 0;
+      const uid = await verifyPlayer(data.idToken);
+      if (entryFee > 0) {
+        if (!coinsEnabled()) throw new Error("Coin rooms aren't available yet. Create a free room instead.");
+        if (!uid) throw new Error("Sign in with Google to create a coin room.");
+        if ((await getBalance(uid)) < entryFee) throw new Error(`You need ${entryFee} coins for this entry fee.`);
+      }
       const room = {
         code: newCode(),
         status: "waiting",
-        settings: { maxPlayers, scoreLimit, isPublic: data.isPublic !== false },
+        settings: { maxPlayers, scoreLimit, isPublic: data.isPublic !== false, entryFee },
         hostToken: token,
         seats: [],
         round: null,
@@ -314,30 +392,39 @@ export function createRoomServer(io) {
         lastActivity: Date.now(),
       };
       rooms.set(room.code, room);
-      return joinRoom(socket, room, { token, name: data.name, avatar: data.avatar });
+      return joinRoom(socket, room, { token, name: data.name, avatar: data.avatar, uid });
     });
 
-    handle("room:join", (data) => {
+    handle("room:join", async (data) => {
       const token = cleanToken(data.token);
       const code = String(data.code ?? "").trim().toUpperCase();
       const room = rooms.get(code);
       if (!room) throw new Error("Room not found. Check the code and try again.");
-      return joinRoom(socket, room, { token, name: data.name, avatar: data.avatar });
+      const uid = await verifyPlayer(data.idToken);
+      await checkCanJoin(room, token, uid);
+      if (!rooms.has(code)) throw new Error("This room no longer exists.");
+      return joinRoom(socket, room, { token, name: data.name, avatar: data.avatar, uid });
     });
 
-    handle("room:random", (data) => {
+    handle("room:random", async (data) => {
       const token = cleanToken(data.token);
+      const uid = await verifyPlayer(data.idToken);
+      const balance = uid ? await getBalance(uid) : 0;
+      const canAfford = (room) =>
+        !room.settings.entryFee ||
+        (uid && balance >= room.settings.entryFee && !room.seats.some((seat) => seat.uid === uid));
       const open = [...rooms.values()]
         .filter(
           (room) =>
             room.status === "waiting" &&
             room.settings.isPublic &&
+            canAfford(room) &&
             room.seats.length < room.settings.maxPlayers &&
             humanSeats(room).some((seat) => seat.sockets.size > 0)
         )
         .sort((a, b) => b.seats.length - a.seats.length);
       if (!open.length) throw new Error("No open rooms right now. Create one and share the code with friends!");
-      return joinRoom(socket, open[0], { token, name: data.name, avatar: data.avatar });
+      return joinRoom(socket, open[0], { token, name: data.name, avatar: data.avatar, uid });
     });
 
     handle("room:sync", (data) => {
@@ -378,18 +465,11 @@ export function createRoomServer(io) {
       emitRoom(room);
     });
 
-    handle("room:start", () => {
+    handle("room:start", async () => {
       const { room } = requireHost(socket);
       if (room.status !== "waiting") throw new Error("The game has already started.");
       if (room.seats.length < 2) throw new Error("At least 2 players are needed. Invite a friend or add a computer player.");
-      room.round = buildRound({ names: room.seats.map((seat) => seat.name), scoreLimit: room.settings.scoreLimit });
-      room.status = "playing";
-      room.lastAction = { type: "start" };
-      room.seq += 1;
-      touch(room);
-      schedule(room);
-      emitRoom(room);
-      emitGame(room);
+      await startOnce(room);
     });
 
     handle("game:action", (data) => {
@@ -418,15 +498,10 @@ export function createRoomServer(io) {
       emitGame(room);
     });
 
-    handle("game:again", () => {
+    handle("game:again", async () => {
       const { room } = requireRoom(socket);
       if (!room.round || !getStanding(room.round)?.matchOver) return { ok: true };
-      room.round = buildRound({ names: room.seats.map((seat) => seat.name), scoreLimit: room.settings.scoreLimit });
-      room.lastAction = { type: "start" };
-      room.seq += 1;
-      touch(room);
-      schedule(room);
-      emitGame(room);
+      await startOnce(room);
     });
 
     socket.on("disconnect", () => {

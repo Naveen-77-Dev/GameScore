@@ -56,6 +56,7 @@ import {
   layoutFromArrangement,
 } from "../engine/handLayout";
 import { creditCoins, spendCoins } from "../engine/walletManager";
+import { recordGameStarted, recordGameWon } from "../account/accountStore";
 import { getCardLabel, getSuitSymbol, TIMING, BOT_NAMES, AVATARS } from "../util/gameConstants";
 
 import PlayingCard from "./PlayingCard";
@@ -200,6 +201,10 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
   // ----- derived state ------------------------------------------------------
 
   const seatList = isOnlineGame ? online.room?.seats ?? [] : config.players;
+  // Coins the match winner takes: online the server sets it (paying players × fee).
+  const prizePool = isOnlineGame
+    ? online.game?.coins?.pool ?? 0
+    : (config.players?.length ?? 0) * (Number(config.entryFee) || 0);
   const meta = useMemo(
     () => Object.fromEntries(seatList.map((seat) => [seat.name, seat])),
     [seatList]
@@ -346,6 +351,10 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     (completed) => {
       const standing = getMatchStanding(completed.players, completed.scoreLimit);
       let prizeMessage = "";
+
+      if (standing.matchOver && standing.matchWinner.name === ownerName) {
+        recordGameWon(`offline-${config.matchId}`);
+      }
 
       if (standing.matchOver && config.entryFee > 0) {
         const prize = config.players.length * config.entryFee;
@@ -709,6 +718,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
       }
     }
     const fresh = { ...nextConfig, matchId: `M-${Date.now().toString(36)}` };
+    recordGameStarted(`offline-${fresh.matchId}`);
     try {
       const next = buildRound({
         names: fresh.players.map((seat) => seat.name),
@@ -811,9 +821,27 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
           showToast(`Round ${payload.round.roundNumber} · ${payload.round.players[payload.round.dealerIndex]?.name} deals`);
         }
 
+        // Stats: every online match counts as a game; winning it counts as a win.
+        const matchKey = payload.matchId ? `online-${payload.matchId}` : null;
+        if (matchKey && payload.you) recordGameStarted(matchKey);
+
         if (payload.round.status === "completed" && (!sameRound || previous.status !== "completed")) {
           const standing = payload.standing;
-          setTimeout(() => setRoundEnd({ standing, prizeMessage: "" }), sameRound ? 700 : 0);
+          let prizeMessage = "";
+          if (standing?.matchOver) {
+            const iWon = standing.matchWinner?.id === payload.you;
+            if (iWon && matchKey) recordGameWon(matchKey);
+            const pool = payload.coins?.pool ?? 0;
+            if (pool > 0) {
+              const winnerSeat = payload.room?.seats?.find((seat) => seat.name === standing.matchWinner?.name);
+              prizeMessage = iWon
+                ? `You won ${pool.toLocaleString("en-IN")} coins!`
+                : winnerSeat?.isBot
+                  ? `A computer player won, so the ${pool.toLocaleString("en-IN")} coin pool goes unclaimed.`
+                  : `${standing.matchWinner.name} takes the ${pool.toLocaleString("en-IN")} coin prize pool.`;
+            }
+          }
+          setTimeout(() => setRoundEnd({ standing, prizeMessage }), sameRound ? 700 : 0);
         }
       }
     } finally {
@@ -1270,7 +1298,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
           ))}
           <div className="rt-score-foot">
             <span>Eliminated at {round.scoreLimit} points</span>
-            {config.entryFee > 0 && <span>Prize pool · {(config.players.length * config.entryFee).toLocaleString("en-IN")} coins</span>}
+            {prizePool > 0 && <span>Prize pool · {prizePool.toLocaleString("en-IN")} coins</span>}
           </div>
         </aside>
       </div>

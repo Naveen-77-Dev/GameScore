@@ -41,6 +41,12 @@ jobs:
           # Address of the online game server (Settings → Secrets and variables
           # → Actions → Variables). Leave unset to keep online mode as a preview.
           VITE_GAME_SERVER_URL: ${{ vars.VITE_GAME_SERVER_URL }}
+          # Google sign-in (Firebase web app settings, also repository variables).
+          # These values are public by design; Firestore rules protect the data.
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

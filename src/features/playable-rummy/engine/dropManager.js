@@ -77,6 +77,9 @@ export function dropGame(round, playerId) {
     };
   });
 
+  // Order in which players dropped this round (used for the "Early Bird" tag).
+  const dropOrder = [...(round.dropOrder ?? []), playerId];
+
   const nextIndex = getNextActivePlayerIndex(
     updatedPlayers,
     round.currentTurnIndex
@@ -86,6 +89,7 @@ export function dropGame(round, playerId) {
     return {
       ...round,
       players: updatedPlayers,
+      dropOrder,
       status: "completed",
       currentPlayerId: null,
       currentTurnIndex: -1,
@@ -97,6 +101,7 @@ export function dropGame(round, playerId) {
   return {
     ...round,
     players: updatedPlayers,
+    dropOrder,
     currentTurnIndex: nextIndex,
     currentPlayerId: updatedPlayers[nextIndex].id,
     turnNumber: round.turnNumber + 1,

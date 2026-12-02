@@ -3,10 +3,12 @@
 //   ALLOWED_ORIGINS  comma-separated list of sites allowed to connect,
 //                    e.g. https://naveen-77-dev.github.io  (default: any)
 //   TURN_SECONDS     seconds a player has for each turn (default 60)
+//   FIREBASE_SERVICE_ACCOUNT  Firebase key (JSON) that turns on online coin rooms
 
 import http from "node:http";
 import { Server } from "socket.io";
 import { createRoomServer } from "./rooms.js";
+import { initAccounts } from "./accounts.js";
 
 const PORT = Number(process.env.PORT || 3001);
 const origins = (process.env.ALLOWED_ORIGINS || "*")
@@ -34,6 +36,7 @@ const io = new Server(httpServer, {
   maxHttpBufferSize: 64 * 1024,
 });
 
+await initAccounts();
 stats = createRoomServer(io).stats;
 
 httpServer.listen(PORT, () => {

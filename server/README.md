@@ -63,6 +63,60 @@ Open your GameScore site → **Play Rummy → Online Multiplayer → Create Room
 
 ---
 
+## Google sign-in, coins and stats (Firebase)
+
+Players sign in with Google or play as a guest. Every new player gets 1000 coins.
+Google players' coins and stats are stored in Firebase (free Spark plan, no card);
+guests' are stored on their device. Without the Firebase settings the game still
+works, with guest play only.
+
+### 1. Create the Firebase project
+
+1. Go to <https://console.firebase.google.com> → **Create a project** (e.g. `gamescore-rummy`).
+   Google Analytics can be turned off.
+2. **Build → Authentication → Get started → Sign-in method → Google → Enable**, pick a
+   support email, **Save**.
+3. **Authentication → Settings → Authorized domains → Add domain**: `naveen-77-dev.github.io`.
+4. **Build → Firestore Database → Create database** → location `asia-south1 (Mumbai)` →
+   **Start in production mode**. Then open the **Rules** tab, paste the contents of
+   [`firestore.rules`](../firestore.rules) and **Publish**.
+
+### 2. Connect the website
+
+1. Firebase **Project settings** (gear icon) → **Your apps** → web icon `</>` → give it a name →
+   **Register app**. Copy `apiKey`, `authDomain`, `projectId` and `appId`.
+2. GitHub → **Settings → Secrets and variables → Actions → Variables**, add four variables:
+   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`,
+   `VITE_FIREBASE_APP_ID`. These values are meant to be public; the rules protect the data.
+3. Push to `main` (or run the deploy workflow). "Continue with Google" now appears.
+
+For local testing put the same four values in a `.env.local` file next to `package.json`.
+
+### 3. Turn on online coin rooms (optional)
+
+Online rooms can have an entry fee; the server takes every player's fee when the match
+starts and pays the whole pool to the winner, so nobody can cheat from their browser.
+
+1. Firebase **Project settings → Service accounts → Generate new private key**. A `.json`
+   file downloads. **Keep it secret and never commit it.**
+2. Render → your service → **Environment** → add `FIREBASE_SERVICE_ACCOUNT` and paste the
+   **whole contents** of that file as the value → **Save**. The server restarts and its log says
+   `Coin rooms on`.
+
+Without this key, online rooms are free (anyone can join, guests included).
+
+### How coins work
+
+| | Guest | Google player |
+|---|---|---|
+| Starting coins | 1000 | 1000 (or a guest's coins, moved once on first sign-in) |
+| Saved | this device only | Firebase, on every device |
+| vs Computer / Pass & Play | entry fee → winner takes players × fee | same |
+| Online rooms | free rooms only | free rooms and coin rooms |
+| Stats (games, wins, win %) | this device | Firebase |
+
+A game counts as played when the match starts, and as a win when you win the match.
+
 ## How the free plan behaves
 
 - **It sleeps after 15 minutes with nobody connected.** The next visitor wakes it, which takes

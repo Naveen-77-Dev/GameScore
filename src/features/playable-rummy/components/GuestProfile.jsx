@@ -3,7 +3,8 @@ import { User, ArrowLeft, CheckCircle2 } from 'lucide-react'
 
 const avatars = ['😀', '😎', '🦊', '🐯', '🐼', '🦁']
 
-export default function GuestProfile({ initialProfile, onBack, onContinue }) {
+// Name and avatar form: used when starting as a guest and when editing any profile.
+export default function GuestProfile({ initialProfile, onBack, onContinue, editing = false }) {
   const [playerName, setPlayerName] = useState(initialProfile?.name ?? '')
   const [selectedAvatar, setSelectedAvatar] = useState(
     initialProfile?.avatar && avatars.includes(initialProfile.avatar)
@@ -16,8 +17,7 @@ export default function GuestProfile({ initialProfile, onBack, onContinue }) {
 
     const profile = {
       name: playerName.trim(),
-      avatar: selectedAvatar,
-      accountType: 'guest'
+      avatar: selectedAvatar
     }
 
     onContinue?.(profile)
@@ -41,9 +41,13 @@ export default function GuestProfile({ initialProfile, onBack, onContinue }) {
             <User size={36} />
           </div>
 
-          <h1>Create Your Profile</h1>
+          <h1>{editing ? 'Edit Your Profile' : 'Play as a Guest'}</h1>
 
-          <p>Choose your identity at the GameScore table.</p>
+          <p>
+            {editing
+              ? 'Change how other players see you at the table.'
+              : 'Pick a name and avatar. You get 1000 free coins to start.'}
+          </p>
         </div>
 
         <div className="rummy-avatar-section">
@@ -83,10 +87,12 @@ export default function GuestProfile({ initialProfile, onBack, onContinue }) {
           />
         </div>
 
-        <div className="rummy-guest-option">
-          <CheckCircle2 size={19} />
-          <span>Continue as Guest Player</span>
-        </div>
+        {!editing && (
+          <div className="rummy-guest-option">
+            <CheckCircle2 size={19} />
+            <span>Guest coins and stats are saved on this device</span>
+          </div>
+        )}
 
         <button
           type="button"
@@ -94,12 +100,14 @@ export default function GuestProfile({ initialProfile, onBack, onContinue }) {
           disabled={!playerName.trim()}
           onClick={handleContinue}
         >
-          Continue
+          {editing ? 'Save' : 'Start Playing'}
         </button>
 
-        <p className="rummy-profile-note">
-          Your profile will be used for your GameScore experience.
-        </p>
+        {!editing && (
+          <p className="rummy-profile-note">
+            Sign in with Google any time from your profile to keep your coins on every device.
+          </p>
+        )}
 
       </section>
     </main>

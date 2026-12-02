@@ -3,6 +3,7 @@
 
 import { useSyncExternalStore } from "react";
 import { io } from "socket.io-client";
+import { getIdToken } from "../account/accountStore";
 
 export const SERVER_URL = (import.meta.env.VITE_GAME_SERVER_URL || "").replace(/\/$/, "");
 
@@ -138,19 +139,22 @@ function rememberRoom(reply) {
   return reply;
 }
 
-const identity = (profile) => ({
+// Who is joining. Google players also send proof of their account (needed
+// for coin rooms); guests send none.
+const identity = async (profile) => ({
   token: getToken(),
   name: profile?.name || "Player",
   avatar: profile?.avatar || "😀",
+  idToken: await getIdToken(),
 });
 
 export const createRoom = async (profile, settings) =>
-  rememberRoom(await request("room:create", { ...identity(profile), ...settings }));
+  rememberRoom(await request("room:create", { ...(await identity(profile)), ...settings }));
 
 export const joinRoom = async (profile, code) =>
-  rememberRoom(await request("room:join", { ...identity(profile), code }));
+  rememberRoom(await request("room:join", { ...(await identity(profile)), code }));
 
-export const joinRandomRoom = async (profile) => rememberRoom(await request("room:random", identity(profile)));
+export const joinRandomRoom = async (profile) => rememberRoom(await request("room:random", await identity(profile)));
 
 export async function rejoinRoom(code) {
   const reply = await request("room:sync", { token: getToken(), code });

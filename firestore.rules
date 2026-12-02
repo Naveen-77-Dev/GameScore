@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Firestore security rules for GameScore Rummy.
+// Paste these into Firebase console → Firestore Database → Rules → Publish.
+//
+// Each player can only read and change their own record (users/{uid}) and
+// their own coin history. Balances can never go below zero. Online coin
+// rooms are handled by the game server, which bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validBalance() {
+        return request.resource.data.balance is int && request.resource.data.balance >= 0;
+      }
+
+      allow read: if isOwner();
+      allow create: if isOwner() && validBalance();
+      allow update: if isOwner() && validBalance()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'avatar', 'balance', 'lastDailyClaim', 'stats']);
+
+      match /transactions/{transactionId} {
+        allow read, create: if isOwner();
+      }
+    }
+  }
+}
