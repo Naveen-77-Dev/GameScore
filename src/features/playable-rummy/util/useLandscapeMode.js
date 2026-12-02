@@ -16,20 +16,21 @@ export const canUseFullscreen = () =>
   typeof document !== "undefined" &&
   Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 
-// Phones and tablets, where "Rotate" makes sense. Elsewhere the button is "Full screen".
+// Phones and tablets, where the "Rotate" button is shown.
 export const isTouchDevice = () =>
   typeof window !== "undefined" && Boolean(window.matchMedia?.("(hover: none) and (pointer: coarse)").matches);
 
+// Returns "entered", "already" (full screen was on before) or "failed".
 async function enterFullscreen() {
-  if (fullscreenElement()) return true;
+  if (fullscreenElement()) return "already";
   const root = document.documentElement;
   const request = root.requestFullscreen ?? root.webkitRequestFullscreen;
-  if (!request) return false;
+  if (!request) return "failed";
   try {
     await request.call(root, { navigationUI: "hide" });
-    return true;
+    return "entered";
   } catch {
-    return false;
+    return "failed";
   }
 }
 
@@ -62,20 +63,37 @@ function unlockOrientation() {
 
 export function useLandscapeMode() {
   const [on, setOn] = useState(false);
+  const [fullscreen, setFullscreen] = useState(() => typeof document !== "undefined" && Boolean(fullscreenElement()));
   const enteredFullscreen = useRef(false);
 
+  // "Full screen" button: hides the browser's tabs and address bar, nothing else.
+  const toggleFullscreen = useCallback(async () => {
+    if (fullscreenElement()) {
+      enteredFullscreen.current = false;
+      unlockOrientation();
+      setOn(false);
+      await exitFullscreen();
+    } else {
+      await enterFullscreen();
+    }
+  }, []);
+
+  // Turning Rotate off only leaves full screen if Rotate was what turned it on;
+  // full screen chosen with the "Full screen" button stays on.
   const disable = useCallback(async () => {
+    const leaveFullscreen = enteredFullscreen.current;
     setOn(false);
     enteredFullscreen.current = false;
     unlockOrientation();
-    await exitFullscreen();
+    if (leaveFullscreen) await exitFullscreen();
   }, []);
 
   const enable = useCallback(async () => {
     setOn(true);
     // Must run straight from the tap: browsers only allow full screen from a user gesture.
-    enteredFullscreen.current = await enterFullscreen();
-    if (enteredFullscreen.current && isTouchDevice()) await lockLandscape();
+    const result = await enterFullscreen();
+    enteredFullscreen.current = result === "entered";
+    if (result !== "failed" && isTouchDevice()) await lockLandscape();
   }, []);
 
   const toggle = useCallback(() => (on ? disable() : enable()), [on, enable, disable]);
@@ -83,6 +101,7 @@ export function useLandscapeMode() {
   // Leaving full screen with the phone's back gesture or Esc also leaves landscape mode.
   useEffect(() => {
     const onChange = () => {
+      setFullscreen(Boolean(fullscreenElement()));
       if (!fullscreenElement() && enteredFullscreen.current) {
         enteredFullscreen.current = false;
         unlockOrientation();
@@ -100,13 +119,11 @@ export function useLandscapeMode() {
   // Leaving the table puts the phone back to normal.
   useEffect(
     () => () => {
-      if (enteredFullscreen.current) {
-        unlockOrientation();
-        exitFullscreen();
-      }
+      unlockOrientation();
+      exitFullscreen();
     },
     []
   );
 
-  return { on, toggle, enable, disable };
+  return { on, toggle, enable, disable, fullscreen, toggleFullscreen };
 }

@@ -62,7 +62,7 @@ import { getCardLabel, getSuitSymbol, TIMING, BOT_NAMES, AVATARS } from "../util
 import PlayingCard from "./PlayingCard";
 import PlayerHand from "./PlayerHand";
 import FlyingCards, { useFlights } from "./FlyingCards";
-import { useLandscapeMode, isTouchDevice } from "../util/useLandscapeMode";
+import { useLandscapeMode, isTouchDevice, canUseFullscreen } from "../util/useLandscapeMode";
 import RoundResultModal from "./RoundResultModal";
 import RummyWalletButton from "./RummyWalletButton";
 import {
@@ -954,6 +954,8 @@ function RummyTableScreen({ gameConfig, onBack, landscape }) {
   // ---------------------------------------------------------------------------
 
   const touchDevice = isTouchDevice();
+  // iPhone browsers don't offer full screen for web pages (Add to Home Screen does instead).
+  const fullscreenSupported = canUseFullscreen();
 
   const topbar = (subtitle) => (
     <header className="rt-topbar">
@@ -974,16 +976,31 @@ function RummyTableScreen({ gameConfig, onBack, landscape }) {
         </div>
       </div>
       <div className="rt-topbar-right">
-        <button
-          type="button"
-          className={`rt-icon-btn rt-rotate-btn ${landscape.on ? "is-on" : ""}`}
-          onClick={landscape.toggle}
-          aria-pressed={landscape.on}
-          aria-label={landscape.on ? "Exit full screen" : touchDevice ? "Rotate to landscape and full screen" : "Full screen"}
-        >
-          {landscape.on ? <Minimize2 size={17} /> : touchDevice ? <RotateCw size={17} /> : <Maximize2 size={17} />}
-          <span>{landscape.on ? "Exit" : touchDevice ? "Rotate" : "Full screen"}</span>
-        </button>
+        {fullscreenSupported && (
+          <button
+            type="button"
+            className={`rt-icon-btn rt-rotate-btn ${landscape.fullscreen ? "is-on" : ""}`}
+            onClick={landscape.toggleFullscreen}
+            aria-pressed={landscape.fullscreen}
+            aria-label={landscape.fullscreen ? "Exit full screen" : "Full screen"}
+            title={landscape.fullscreen ? "Exit full screen" : "Full screen: hide the browser's tabs and address bar"}
+          >
+            {landscape.fullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+            <span>{landscape.fullscreen ? "Exit full screen" : "Full screen"}</span>
+          </button>
+        )}
+        {touchDevice && (
+          <button
+            type="button"
+            className={`rt-icon-btn rt-rotate-btn ${landscape.on ? "is-on" : ""}`}
+            onClick={landscape.toggle}
+            aria-pressed={landscape.on}
+            aria-label={landscape.on ? "Turn back to portrait" : "Rotate to landscape"}
+          >
+            <RotateCw size={17} />
+            <span>{landscape.on ? "Portrait" : "Rotate"}</span>
+          </button>
+        )}
         <RummyWalletButton />
       </div>
     </header>
