@@ -916,6 +916,10 @@
   transition: all 0.25s;
 }
 
+.rt-hand-newgroup.is-disabled {
+  opacity: 0.45;
+}
+
 .rt-hand-newgroup.is-drop-target {
   border-color: var(--gold);
   color: var(--gold-light);

@@ -82,6 +82,29 @@ export function decideBotDraw(round, botId) {
   return "drop";
 }
 
+// Cards to throw away, least useful first: loose high-point cards, then the
+// ends of a 4-card group, then anything. Jokers are kept while possible.
+// Cards in `excludeIds` are never offered.
+function rankDiscardCandidates(player, arrangement, wildRank, excludeIds = new Set()) {
+  const allowed = (card) => card && !excludeIds.has(card.id);
+  const points = (card) => (isValuableCard(card, wildRank) ? -1 : CARD_POINTS[card.rank] ?? 0);
+  const ungrouped = arrangement?.ungroupedCards ?? player.cards;
+
+  let candidates = [...ungrouped]
+    .filter((card) => allowed(card) && !isValuableCard(card, wildRank))
+    .sort((a, b) => points(b) - points(a));
+
+  // Everything is grouped: any card from a long group could be the finish card.
+  if (candidates.length === 0) {
+    const longGroups = (arrangement?.groups ?? []).filter((group) => group.cards.length > 3);
+    candidates = longGroups.flatMap((group) => [group.cards.at(-1), group.cards[0]]).filter(allowed);
+  }
+  if (candidates.length === 0) {
+    candidates = [...player.cards].filter(allowed).sort((a, b) => points(b) - points(a));
+  }
+  return candidates;
+}
+
 // After drawing: { type: "declare" | "discard", cardId }.
 export function decideBotFinish(round, botId) {
   const player = findPlayer(round, botId);
@@ -89,20 +112,7 @@ export function decideBotFinish(round, botId) {
   const arrangement = safeArrangement(round, player, player.cards);
 
   const ungrouped = arrangement?.ungroupedCards ?? player.cards;
-  const points = (card) => (isValuableCard(card, wildRank) ? -1 : CARD_POINTS[card.rank] ?? 0);
-
-  let candidates = [...ungrouped]
-    .filter((card) => !isValuableCard(card, wildRank))
-    .sort((a, b) => points(b) - points(a));
-
-  // Everything is grouped: any card from a long group could be the finish card.
-  if (candidates.length === 0) {
-    const longGroups = (arrangement?.groups ?? []).filter((group) => group.cards.length > 3);
-    candidates = longGroups.flatMap((group) => [group.cards.at(-1), group.cards[0]]);
-  }
-  if (candidates.length === 0) {
-    candidates = [...player.cards].sort((a, b) => points(b) - points(a));
-  }
+  const candidates = rankDiscardCandidates(player, arrangement, wildRank);
 
   // Try to finish the round with the best few candidates.
   if (ungrouped.length <= 2) {
@@ -128,4 +138,34 @@ export function decideBotTransfer(round, botId) {
 
   const withCard = safeArrangement(round, player, [...player.cards, offer.card]);
   return Boolean(withCard && cardIsGrouped(withCard, offer.card.id));
+}
+
+// A human ran out of time. Pick up the open (discard pile) card when allowed,
+// otherwise draw from the closed deck, then throw away the least useful card
+// in the hand (never the open card that was just picked).
+export function decideTimeoutMove(round, playerId) {
+  if (round.pendingAction === "draw") {
+    if (canDrawFromDiscardPile(round, playerId)) return { type: "drawDiscard" };
+    if (canDrawFromClosedDeck(round, playerId)) return { type: "drawClosed" };
+    return { type: "drop" };
+  }
+  if (round.pendingAction === "discard") {
+    // Throw the least useful card for this player, but never the card just
+    // picked from the open pile (the one the previous player discarded).
+    const player = findPlayer(round, playerId);
+    const picked = round.pickedDiscardCardId && round.pickedDiscardCardId === round.drawnCardId
+      ? round.pickedDiscardCardId
+      : null;
+    const arrangement = safeArrangement(round, player, player.cards);
+    const candidates = rankDiscardCandidates(
+      player,
+      arrangement,
+      getWildRankFor(round, playerId),
+      new Set(picked ? [picked] : [])
+    );
+    const card = candidates[0] ?? player.cards.find((item) => item.id !== picked) ?? player.cards.at(-1);
+    return { type: "discard", cardId: card.id };
+  }
+  if (round.pendingAction === "special-transfer-response") return { type: "declineTransfer" };
+  return null;
 }

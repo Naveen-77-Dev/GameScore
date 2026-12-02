@@ -1,5 +1,5 @@
 
-import { validateDeclarationGroup } from "./declarationValidator.js";
+import { validateDeclarationGroup, playerForGroups } from "./declarationValidator.js";
 import { isJokerCard } from "./sequenceValidator.js";
 
 const CARD_VALUES = {
@@ -186,10 +186,14 @@ export function calculatePlayerPenalty({
     ? player.cards
     : [];
 
+  // Wild Jokers only work as jokers when these groups include a 4-card pure sequence.
+  // Otherwise a known wild-rank card is not used, and simply counts 0 points.
+  const groupPlayer = playerForGroups(player, groups);
+
   const protection = getProtectedCardIds(
     groups,
     wildRank,
-    player
+    groupPlayer
   );
 
   // Missing First Life results in a fixed penalty of 80.
@@ -212,7 +216,7 @@ export function calculatePlayerPenalty({
 
   const penalty = unprotectedCards.reduce(
     (total, card) =>
-      total + calculateCardPoints(card, wildRank, player),
+      total + calculateCardPoints(card, wildRank, groupPlayer),
     0
   );
   const cappedPenalty = Math.min(80, penalty);

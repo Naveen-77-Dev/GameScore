@@ -41,8 +41,10 @@ export function getWildRankFor(round, playerId) {
 }
 
 // Keep each player's four-card pure sequence flag in sync with the hand.
-// Holding a four-card pure sequence lets a player see the Wild Joker; that
-// knowledge lasts for the rest of the round even if the sequence is broken.
+// Holding a four-card pure sequence lets a player see the Wild Joker, but only
+// once their hand is settled at 13 cards: a player who has just drawn (14 cards)
+// must discard first, and still hold the sequence afterwards, to see it.
+// That knowledge lasts for the rest of the round even if the sequence is broken.
 // Once every player has seen it, the Wild Joker becomes public.
 export function refreshFourCardFlags(round) {
   if (!round?.players) return round;
@@ -58,7 +60,7 @@ export function refreshFourCardFlags(round) {
   const previous = round.wildJokerKnowledge ?? [];
   const knowledge = [...previous];
   for (const player of players) {
-    if (player.hasFourCardPureSequence && !knowledge.includes(player.id)) {
+    if (player.hasFourCardPureSequence && player.cards.length === 13 && !knowledge.includes(player.id)) {
       knowledge.push(player.id);
     }
   }

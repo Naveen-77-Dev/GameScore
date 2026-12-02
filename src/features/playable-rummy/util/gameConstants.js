@@ -25,6 +25,11 @@ export const TIMING = {
   botAfterDraw: 650,
   dealStagger: 55,
   toast: 3200,
+  // Seconds a human has for each turn in games against the computer
+  // (online games use the server's TURN_SECONDS, also 60 by default).
+  turnSeconds: 60,
+  // Pause between the automatic pick and discard after time runs out.
+  timeoutDiscard: 700,
 };
 
 export const GROUP_LABELS = {

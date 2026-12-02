@@ -33,11 +33,9 @@ import {
 } from "../engine/turnManager";
 import { canDropGame, getDropType } from "../engine/dropManager";
 import { getJokerInformationForPlayer } from "../engine/jokerManager";
-import { validateDeclarationGroup } from "../engine/declarationValidator";
+import { validateDeclarationGroup, playerForGroups } from "../engine/declarationValidator";
 import {
   refreshFourCardFlags,
-  hasFourCardPureInHand,
-  canUseWildJoker,
   getWildRankFor,
   getBestArrangement,
   evaluateDeclaration,
@@ -46,7 +44,7 @@ import {
   resolveDrop,
   getMatchStanding,
 } from "../engine/gameFlow";
-import { decideBotDraw, decideBotFinish, decideBotTransfer } from "../engine/botPlayer";
+import { decideBotDraw, decideBotFinish, decideBotTransfer, decideTimeoutMove } from "../engine/botPlayer";
 import {
   syncLayout,
   layoutToCards,
@@ -226,7 +224,6 @@ export default function RummyTable({ gameConfig, onBack }) {
 
   const viewerWild = viewer && round ? getWildRankFor(round, viewer.id) : null;
   const viewerJoker = round && viewer ? getJokerInformationForPlayer(round, viewer.id) : null;
-  const viewerWildUsable = Boolean(viewer && round && canUseWildJoker(round, viewer.id));
 
   // Seat order: perspective player at the bottom, the rest clockwise.
   const opponents = useMemo(() => {
@@ -249,14 +246,20 @@ export default function RummyTable({ gameConfig, onBack }) {
 
   const handGroups = useMemo(() => {
     if (!bottomPlayer) return [];
-    const flagged = { ...bottomPlayer, hasFourCardPureSequence: hasFourCardPureInHand(bottomCards) };
-    return layoutToCards(bottomLayout, bottomCards).map((cards, index) => ({
+    // Wild Jokers only work as jokers when the hand is arranged with a 4-card pure group.
+    const arranged = layoutToCards(bottomLayout, bottomCards);
+    const flagged = playerForGroups(bottomPlayer, arranged);
+    return arranged.map((cards, index) => ({
       key: `grp-${index}`,
       cards,
       validation: validateDeclarationGroup(cards, viewerWild, flagged),
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(bottomLayout), bottomCards, viewerWild]);
+
+  const viewerWildUsable = Boolean(
+    viewer && viewerWild && handGroups.some((group) => group.validation?.type === "four-card-pure-sequence")
+  );
 
   const handKey = bottomCards.map((card) => card.id).sort().join(",");
   const analysis = useMemo(() => {
@@ -819,17 +822,89 @@ export default function RummyTable({ gameConfig, onBack }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnlineGame, roomCode]);
 
-  // Turn timer (online).
+  // ----- turn timer ------------------------------------------------------------
+  // Online: the server sets the deadline and plays the move when it passes.
+  // Offline: a human's turn gets TIMING.turnSeconds once their cards are visible.
+  // When it runs out, the open card is picked (closed deck if not allowed), then the
+  // least useful card is discarded, never the open card just picked.
+
+  const offlineTurnKey =
+    !isOnlineGame && playing && current && !currentIsBot && !dealing && !roundEnd &&
+    !(passAndPlay && revealedFor !== current.id)
+      ? `${round.id}-${current.id}-${round.turnNumber}`
+      : null;
+  const [offlineDeadline, setOfflineDeadline] = useState(null);
+
   useEffect(() => {
-    if (!isOnlineGame || !onlineMeta.deadline) return undefined;
+    setOfflineDeadline(offlineTurnKey ? Date.now() + TIMING.turnSeconds * 1000 : null);
+  }, [offlineTurnKey]);
+
+  const deadline = isOnlineGame ? onlineMeta.deadline : offlineDeadline;
+
+  useEffect(() => {
+    if (!deadline) return undefined;
+    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(timer);
-  }, [isOnlineGame, onlineMeta.deadline]);
+  }, [deadline]);
 
   const secondsLeft =
-    isOnlineGame && playing && onlineMeta.deadline
-      ? Math.max(0, Math.ceil((onlineMeta.deadline - (now + onlineMeta.offset)) / 1000))
+    playing && deadline
+      ? Math.max(0, Math.ceil((deadline - (now + (isOnlineGame ? onlineMeta.offset : 0))) / 1000))
       : null;
+
+  const runTimeoutStep = async () => {
+    const snapshot = round;
+    const actor = current;
+    if (!snapshot || !actor || snapshot.status !== "playing") return;
+    const move = decideTimeoutMove(snapshot, actor.id);
+    if (!move) return;
+
+    setModal(null);
+    setSelectedIds([]);
+    setBusy(true);
+    try {
+      if (move.type === "drawDiscard" || move.type === "drawClosed") {
+        const fromDiscard = move.type === "drawDiscard";
+        const next = fromDiscard ? drawFromDiscardPile(snapshot, actor.id) : drawFromClosedDeck(snapshot, actor.id);
+        const drawn = next.players.find((player) => player.id === actor.id).cards.find((card) => card.id === next.drawnCardId);
+        showToast(`Time's up! Picking ${fromDiscard ? "the open card" : "from the closed deck"} for ${actor.name}.`);
+        await fly(fromDiscard ? discardRef.current : closedRef.current, handTarget(), drawn, {
+          flip: !fromDiscard,
+          toScale: 1.05,
+        });
+        commit(next);
+      } else if (move.type === "discard") {
+        const next = discardCard(snapshot, actor.id, move.cardId);
+        await flyFromHand(move.cardId, discardRef.current);
+        commit(next);
+        setHiddenIds(new Set());
+      } else if (move.type === "declineTransfer") {
+        commit(declineSpecialTransfer(snapshot, actor.id));
+        showToast("Time's up! The passed card was declined.");
+      } else if (move.type === "drop") {
+        commit(resolveDrop(snapshot, actor.id));
+        showToast(`Time's up! ${actor.name} had no card to pick and dropped.`);
+      }
+    } catch (error) {
+      showToast(error.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const timeoutStepRef = useRef(runTimeoutStep);
+  useEffect(() => {
+    timeoutStepRef.current = runTimeoutStep;
+  });
+
+  // Fire the automatic move at the deadline, then again for the discard after the pick.
+  useEffect(() => {
+    if (isOnlineGame || !offlineDeadline || busy || !playing) return undefined;
+    const wait = offlineDeadline - Date.now();
+    const timer = setTimeout(() => timeoutStepRef.current(), wait > 0 ? wait : TIMING.timeoutDiscard);
+    return () => clearTimeout(timer);
+  }, [isOnlineGame, offlineDeadline, busy, playing, round]);
 
   const handleLeaveTable = async () => {
     setModal(null);

@@ -121,9 +121,10 @@ export default function PlayerHand({
         );
       })}
 
-      {interactive && !faceDown && (
+      {/* Always shown (not tied to `interactive`) so the hand doesn't jump while busy. */}
+      {!faceDown && (
         <div
-          className={`rt-hand-newgroup ${dragOver === "new" ? "is-drop-target" : ""}`}
+          className={`rt-hand-newgroup ${dragOver === "new" ? "is-drop-target" : ""} ${interactive ? "" : "is-disabled"}`}
           {...dropHandlers("new", groups.length)}
         >
           <span>Drop here for a new group</span>

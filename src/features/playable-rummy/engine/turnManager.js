@@ -273,7 +273,8 @@ export function drawFromClosedDeck(round, playerId) {
     players: updatedPlayers,
     closedDeck: result.remainingDeck,
     pendingAction: "discard",
-    drawnCardId: drawnCard.id
+    drawnCardId: drawnCard.id,
+    pickedDiscardCardId: null
   };
 
   return refreshWildJoker(updatedRound);
@@ -309,7 +310,9 @@ export function drawFromDiscardPile(round, playerId) {
     players: updatedPlayers,
     discardPile: result.remainingDiscardPile,
     pendingAction: "discard",
-    drawnCardId: drawnCard.id
+    drawnCardId: drawnCard.id,
+    // Remembered so an automatic (timed-out) discard never throws this card back.
+    pickedDiscardCardId: drawnCard.id
   });
 }
 
@@ -531,6 +534,7 @@ export function acceptSpecialTransfer(round, playerId) {
     ],
 
     pendingAction: "discard",
+    pickedDiscardCardId: null,
     drawnCardId: offer.card.id
   };
 }

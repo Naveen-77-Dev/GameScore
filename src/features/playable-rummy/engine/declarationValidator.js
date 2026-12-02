@@ -88,6 +88,22 @@ export function validateDeclarationGroup(
   };
 }
 
+// A Wild Joker may stand in for other cards only when the player has actually
+// arranged a 4-card pure sequence. Holding the four cards split across groups
+// does not count. The 4-card pure itself may hold a wild-rank card in its own
+// natural place (e.g. as the corner card), because it is used as a normal card there.
+export function groupsHaveFourCardPure(groups) {
+  return Array.isArray(groups) &&
+    groups.some((group) => validateFourCardPureSequence(group));
+}
+
+// The player as seen by the rules for these exact groups.
+export function playerForGroups(player, groups) {
+  return player
+    ? { ...player, hasFourCardPureSequence: groupsHaveFourCardPure(groups) }
+    : player;
+}
+
 function checkUniqueCards(groups) {
   const cardIds = groups.flat().map((card) => card?.id);
 
@@ -151,11 +167,13 @@ export function validateDeclaration({
     }
   }
 
+  const groupPlayer = playerForGroups(player, groups);
+
   const groupResults = groups.map((group, index) => {
     const result = validateDeclarationGroup(
       group,
       wildRank,
-      player
+      groupPlayer
     );
 
     if (!result.valid) {

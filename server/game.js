@@ -16,7 +16,7 @@ import {
   getMatchStanding,
 } from "../src/features/playable-rummy/engine/gameFlow.js";
 import { getDropType } from "../src/features/playable-rummy/engine/dropManager.js";
-import { decideBotDraw, decideBotFinish } from "../src/features/playable-rummy/engine/botPlayer.js";
+import { decideBotDraw, decideBotFinish, decideTimeoutMove } from "../src/features/playable-rummy/engine/botPlayer.js";
 
 export function buildRound({ names, scoreLimit, roundNumber = 1, previousDealerIndex = null, scores = {} }) {
   const round = initializeRound({
@@ -110,19 +110,20 @@ export function applyAction(round, playerId, { type, cardId, groups }) {
 // One computer decision for the current player (also used for players
 // who are disconnected or run out of time).
 export function decideAutoMove(round, playerId, { simple = false } = {}) {
+  if (simple) {
+    // Timed-out human: pick the open card (or closed if not allowed), then discard
+    // their least useful card, never the open card just picked.
+    const move = decideTimeoutMove(round, playerId);
+    return move?.type === "declineTransfer" ? null : move;
+  }
+
   if (round.pendingAction === "draw") {
-    if (simple) return { type: "drawClosed" };
     const decision = decideBotDraw(round, playerId);
     if (decision === "drop") return { type: "drop" };
     return { type: decision === "discard" ? "drawDiscard" : "drawClosed" };
   }
 
   if (round.pendingAction === "discard") {
-    const player = round.players.find((item) => item.id === playerId);
-    if (simple) {
-      // Timed-out human: throw away the card they just drew.
-      return { type: "discard", cardId: round.drawnCardId ?? player.cards.at(-1).id };
-    }
     const decision = decideBotFinish(round, playerId);
     return decision.type === "declare"
       ? { type: "declare", cardId: decision.cardId, groups: (decision.groups ?? []).map((g) => g.map((c) => c.id)) }
