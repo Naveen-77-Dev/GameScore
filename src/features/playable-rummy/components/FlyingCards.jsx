@@ -8,6 +8,29 @@ const prefersReducedMotion = () =>
 
 let flightCounter = 0;
 
+// Screen positions are measured on the real screen, but the flight layer is
+// positioned inside the game's viewport box (.rt-viewport), which may also be
+// turned sideways (landscape mode on an upright phone). Convert the measured
+// box into that viewport's own coordinates.
+function toLocalRect(element, rect) {
+  const viewport = element.closest?.(".rt-viewport");
+  if (!viewport) return rect;
+
+  const transform = getComputedStyle(viewport).transform;
+  if (!transform || transform === "none" || typeof DOMMatrix === "undefined") {
+    const origin = viewport.getBoundingClientRect();
+    return { left: rect.left - origin.left, top: rect.top - origin.top, width: rect.width, height: rect.height };
+  }
+
+  // Turned: the viewport sits at the screen's top-left with transform-origin 0 0.
+  const inverse = new DOMMatrix(transform).inverse();
+  const a = inverse.transformPoint(new DOMPoint(rect.left, rect.top));
+  const b = inverse.transformPoint(new DOMPoint(rect.right, rect.bottom));
+  const left = Math.min(a.x, b.x);
+  const top = Math.min(a.y, b.y);
+  return { left, top, width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) };
+}
+
 // Animate cards between two DOM elements. `fly` resolves when the card lands.
 export function useFlights() {
   const [flights, setFlights] = useState([]);
@@ -16,8 +39,8 @@ export function useFlights() {
   const fly = useCallback((fromEl, toEl, card, options = {}) => {
     if (!fromEl || !toEl || prefersReducedMotion()) return Promise.resolve();
 
-    const from = fromEl.getBoundingClientRect();
-    const to = toEl.getBoundingClientRect();
+    const from = toLocalRect(fromEl, fromEl.getBoundingClientRect());
+    const to = toLocalRect(fromEl, toEl.getBoundingClientRect());
     const id = ++flightCounter;
 
     return new Promise((resolve) => {

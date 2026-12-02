@@ -19,6 +19,9 @@ import {
   Globe,
   WifiOff,
   Loader2,
+  RotateCw,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 
 import { initializeRound } from "../engine/roundManager";
@@ -59,6 +62,7 @@ import { getCardLabel, getSuitSymbol, TIMING, BOT_NAMES, AVATARS } from "../util
 import PlayingCard from "./PlayingCard";
 import PlayerHand from "./PlayerHand";
 import FlyingCards, { useFlights } from "./FlyingCards";
+import { useLandscapeMode, isTouchDevice } from "../util/useLandscapeMode";
 import RoundResultModal from "./RoundResultModal";
 import RummyWalletButton from "./RummyWalletButton";
 import {
@@ -126,7 +130,18 @@ function hashRotation(id) {
 // Component
 // ---------------------------------------------------------------------------
 
-export default function RummyTable({ gameConfig, onBack }) {
+// The table lives in a viewport box that sizes everything from the space the game
+// really has. In landscape mode on an upright phone, that box is turned sideways.
+export default function RummyTable(props) {
+  const landscape = useLandscapeMode();
+  return (
+    <div className={`rt-viewport ${landscape.on ? "is-landscape-mode" : ""}`}>
+      <RummyTableScreen {...props} landscape={landscape} />
+    </div>
+  );
+}
+
+function RummyTableScreen({ gameConfig, onBack, landscape }) {
   const [config, setConfig] = useState(() => normalizeConfig(gameConfig));
   // Online games are run by the game server; this table only displays them.
   const isOnlineGame = Boolean(gameConfig?.online && gameConfig?.roomCode);
@@ -938,6 +953,8 @@ export default function RummyTable({ gameConfig, onBack }) {
   // Render: special screens
   // ---------------------------------------------------------------------------
 
+  const touchDevice = isTouchDevice();
+
   const topbar = (subtitle) => (
     <header className="rt-topbar">
       <button
@@ -957,6 +974,16 @@ export default function RummyTable({ gameConfig, onBack }) {
         </div>
       </div>
       <div className="rt-topbar-right">
+        <button
+          type="button"
+          className={`rt-icon-btn rt-rotate-btn ${landscape.on ? "is-on" : ""}`}
+          onClick={landscape.toggle}
+          aria-pressed={landscape.on}
+          aria-label={landscape.on ? "Exit full screen" : touchDevice ? "Rotate to landscape and full screen" : "Full screen"}
+        >
+          {landscape.on ? <Minimize2 size={17} /> : touchDevice ? <RotateCw size={17} /> : <Maximize2 size={17} />}
+          <span>{landscape.on ? "Exit" : touchDevice ? "Rotate" : "Full screen"}</span>
+        </button>
         <RummyWalletButton />
       </div>
     </header>
