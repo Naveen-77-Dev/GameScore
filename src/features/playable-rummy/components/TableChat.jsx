@@ -54,7 +54,9 @@ export function ChatBubble({ message }) {
 
 // Chat button with unread count, and the panel with reactions, quick phrases,
 // recent messages and a text box.
-export default function TableChat({ messages, myName, onSend }) {
+// reactionsOnly: a player who dropped can see other hands, so they may only send
+// emoji reactions (no typed messages or phrases that could give cards away).
+export default function TableChat({ messages, myName, onSend, reactionsOnly = false }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -121,6 +123,11 @@ export default function TableChat({ messages, myName, onSend }) {
             ))}
           </div>
 
+          {reactionsOnly && (
+            <p className="rt-chat-note">You dropped and can see other hands, so you can only send reactions.</p>
+          )}
+
+          {!reactionsOnly && (
           <div className="rt-chat-phrases">
             {CHAT_PHRASES.map((phrase) => (
               <button key={phrase} type="button" onClick={() => send({ text: phrase })}>
@@ -128,6 +135,7 @@ export default function TableChat({ messages, myName, onSend }) {
               </button>
             ))}
           </div>
+          )}
 
           <div className="rt-chat-list" ref={listRef}>
             {messages.length === 0 && <p className="rt-chat-empty">Say hi to the table 👋</p>}
@@ -141,6 +149,7 @@ export default function TableChat({ messages, myName, onSend }) {
 
           {error && <p className="rt-chat-error">{error}</p>}
 
+          {!reactionsOnly && (
           <form className="rt-chat-form" onSubmit={submit}>
             <input
               value={text}
@@ -153,6 +162,7 @@ export default function TableChat({ messages, myName, onSend }) {
               <Send size={16} />
             </button>
           </form>
+          )}
         </section>
       )}
     </>

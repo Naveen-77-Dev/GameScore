@@ -154,11 +154,16 @@ export function viewFor(round, viewerName) {
     Array.from({ length: count }, (_, index) => ({ id: `${prefix}-${index}`, type: "hidden" }));
 
   const wild = round.hiddenWildJoker;
+  // A player who has dropped is out of the round and may watch everyone's hands.
+  // (The closed deck and the Wild Joker stay hidden from them.)
+  const spectator = Boolean(viewer?.dropped);
 
   return {
     ...round,
     players: round.players.map((player) =>
-      completed || player.id === viewer?.id ? player : { ...player, cards: hide(`h-${player.id}`, player.cards.length) }
+      completed || spectator || player.id === viewer?.id
+        ? player
+        : { ...player, cards: hide(`h-${player.id}`, player.cards.length) }
     ),
     closedDeck: hide("closed", round.closedDeck.length),
     // Card IDs encode rank and suit, so only the drawer may see this one.

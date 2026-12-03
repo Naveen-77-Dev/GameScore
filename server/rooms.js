@@ -544,6 +544,9 @@ export function createRoomServer(io) {
         ? null
         : String(data.text ?? "").replace(/\s+/g, " ").trim().slice(0, CHAT_MAX_LENGTH);
       if (!emoji && !text) throw new Error("Type a message first.");
+      // A player who dropped can see everyone's cards, so only reactions are allowed.
+      const me = room.round?.status === "playing" ? room.round.players.find((item) => item.name === seat.name) : null;
+      if (!emoji && me?.dropped) throw new Error("You dropped this round, so you can only send reactions.");
       seat.lastChat = now;
       const message = { id: `${now.toString(36)}-${randomInt(1e9).toString(36)}`, name: seat.name, text, emoji, at: now };
       room.chat = [...(room.chat ?? []), message].slice(-CHAT_HISTORY);

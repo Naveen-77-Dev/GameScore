@@ -193,6 +193,8 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
   // Wild Joker: players who just saw it (seat glow) and the all-revealed announcement.
   const [wildFlash, setWildFlash] = useState(() => new Set());
   const [wildAnnounce, setWildAnnounce] = useState(null);
+  // A player who dropped can open a panel showing everyone else's cards.
+  const [showHands, setShowHands] = useState(false);
 
   const { flights, fly, finish } = useFlights();
 
@@ -257,6 +259,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     passAndPlay && playing && current && !currentIsBot && revealedFor !== current.id && !modal && !busy;
 
   const viewerWild = viewer && round ? getWildRankFor(round, viewer.id) : null;
+  const canInspect = Boolean(viewer?.dropped && playing && !passAndPlay);
   const viewerJoker = round && viewer ? getJokerInformationForPlayer(round, viewer.id) : null;
 
   // Seat order: perspective player at the bottom, the rest clockwise.
@@ -374,14 +377,19 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     if (!sameRound || round.status !== "playing") return;
 
     const others = wildKnowledge.filter((id) => !previous.ids.includes(id) && id !== viewerId);
-    if (others.length) {
-      setWildFlash(new Set(others));
-      if (!wildPublic) {
-        const names = others.map(nameOf).join(" & ");
-        showToast(`👁 ${names} ${others.length > 1 ? "have" : "has"} seen the Wild Joker`);
-      }
+    if (others.length) setWildFlash(new Set(others));
+    if (wildPublic && !previous.isPublic) {
+      setWildAnnounce({ id: Date.now(), kind: "public", text: "🃏 Everyone has seen the Wild Joker — it's open to all now" });
+    } else if (others.length) {
+      // Tell the table WHO has seen it, never which card it is.
+      const names = others.map(nameOf).join(" & ");
+      setWildAnnounce({
+        id: Date.now(),
+        kind: "seen",
+        text: `${names} ${others.length > 1 ? "have" : "has"} seen the Wild Joker`,
+        count: wildKnowledge.length,
+      });
     }
-    if (wildPublic && !previous.isPublic) setWildAnnounce({ id: Date.now() });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round?.id, knowledgeKey, wildPublic]);
 
@@ -798,6 +806,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     setPlayAgainError("");
     setSuggestion(null);
     setDragHint(null);
+    setShowHands(false);
     lastViewerRef.current = null;
   };
 
@@ -1219,7 +1228,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
   let phaseText;
   if (!playing) phaseText = "Round complete";
   else if (!viewer) phaseText = currentIsBot ? `${current?.name} is playing…` : `Waiting for ${current?.name}…`;
-  else if (viewer.dropped) phaseText = "You dropped this round — watch the others finish.";
+  else if (viewer.dropped) phaseText = "You dropped this round — tap Hands to see everyone's cards.";
   else if (!isMyTurn) phaseText = currentIsBot ? `${current?.name} is thinking…` : `${current?.name}'s turn`;
   else if (awaitingTransfer) phaseText = `${nameOf(offer?.fromPlayerId)} passed you a card. Accept or decline it.`;
   else if (round.pendingAction === "draw") phaseText = "Your turn — draw from the closed deck or the open pile.";
@@ -1294,6 +1303,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                             ? "Computer"
                             : "Player"}{" "}
                       · {player.score} pts
+                      {wildKnowledge.includes(player.id) && !wildPublic ? " · 👁 Wild seen" : ""}
                     </small>
                   </div>
                   <div className="rt-seat-cards" aria-label={`${player.cards.length} cards`}>
@@ -1362,7 +1372,9 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                 </button>
 
                 <div
-                  className={`rt-pile rt-wild ${wildKnown ? "is-known" : ""} ${wildAnnounce ? "is-public-reveal" : ""}`}
+                  className={`rt-pile rt-wild ${wildKnown ? "is-known" : ""} ${wildAnnounce?.kind === "public" ? "is-public-reveal" : ""} ${
+                    wildAnnounce?.kind === "seen" ? "is-seen-ping" : ""
+                  }`}
                   title={`Wild Joker · seen by ${wildKnowledge.length} of ${players.length} players`}
                 >
                   <div className="rt-stack">
@@ -1423,8 +1435,14 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
             )}
 
             {wildAnnounce && (
-              <div className="rt-wild-announce" key={wildAnnounce.id} role="status">
-                🃏 Everyone has seen the Wild Joker — it's open to all now
+              <div className={`rt-wild-announce is-${wildAnnounce.kind}`} key={wildAnnounce.id} role="status">
+                {wildAnnounce.kind === "seen" && <span className="rt-wild-eye" aria-hidden="true">👁</span>}
+                <span>{wildAnnounce.text}</span>
+                {wildAnnounce.kind === "seen" && (
+                  <em>
+                    {wildAnnounce.count}/{players.length} seen
+                  </em>
+                )}
               </div>
             )}
           </div>
@@ -1490,7 +1508,24 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
             </div>
           )}
 
-          {isOnlineGame && <TableChat messages={chatMessages} myName={online.seatName} onSend={sendChat} />}
+          {canInspect && (
+            <button
+              type="button"
+              className={`rt-icon-btn rt-inspect-toggle ${showHands ? "is-on" : ""}`}
+              onClick={() => setShowHands((value) => !value)}
+              aria-expanded={showHands}
+              title="You dropped: look at the other players' cards"
+            >
+              <Eye size={17} /> <span>Hands</span>
+            </button>
+          )}
+
+          {isOnlineGame && <TableChat
+              messages={chatMessages}
+              myName={online.seatName}
+              onSend={sendChat}
+              reactionsOnly={Boolean(viewer?.dropped && playing)}
+            />}
 
           <button type="button" className="rt-icon-btn rt-score-toggle" onClick={() => setShowScores((value) => !value)}>
             <Trophy size={17} /> <span>Scores</span>
@@ -1510,6 +1545,49 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
               <button type="button" className="rt-btn rt-btn-ghost" onClick={() => handleTransferResponse(false)} disabled={busy}>Decline</button>
             </div>
           </div>
+        )}
+
+        {canInspect && showHands && (
+          <section className="rt-inspect-panel rt-pop-in" aria-label="Other players' hands">
+            <header>
+              <Eye size={16} />
+              <div>
+                <strong>Other players' hands</strong>
+                <small>You dropped, so you can watch. They can't see that you're looking.</small>
+              </div>
+              <button type="button" className="rt-chat-close" onClick={() => setShowHands(false)} aria-label="Close">
+                <X size={16} />
+              </button>
+            </header>
+            {opponents.map((player) => {
+              const hidden = player.cards.some((card) => card.type === "hidden");
+              const groups = hidden ? [] : layoutToCards(createSuitLayout(player.cards), player.cards);
+              return (
+                <div key={player.id} className={`rt-inspect-row ${player.id === round.currentPlayerId ? "is-active" : ""}`}>
+                  <span className="rt-inspect-name">
+                    {meta[player.name]?.avatar ?? player.name[0]} <strong>{player.name}</strong>
+                    <small>
+                      {player.cards.length} cards
+                      {player.dropped ? " · dropped" : player.id === round.currentPlayerId ? " · playing now" : ""}
+                    </small>
+                  </span>
+                  {hidden ? (
+                    <small className="rt-inspect-hidden">Cards not available yet — the game server needs updating.</small>
+                  ) : (
+                    <div className="rt-inspect-cards">
+                      {groups.map((group, index) => (
+                        <div key={index} className="rt-inspect-group">
+                          {group.map((card) => (
+                            <PlayingCard key={card.id} card={card} size="xs" />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </section>
         )}
 
         {activeSuggestion && (
@@ -1553,7 +1631,12 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
         )}
 
         <div className="rt-hand-scroll">
-          {bottomPlayer && (
+          {bottomPlayer?.dropped && bottomCards.length === 0 && (
+            <p className="rt-dropped-note">
+              You dropped — your cards went back into the closed deck. Tap <strong>Hands</strong> to watch the others.
+            </p>
+          )}
+          {bottomPlayer && bottomCards.length > 0 && (
             <PlayerHand
               key={round.id + bottomPlayer.id}
               groups={handGroups}
@@ -1685,7 +1768,14 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
           <section className="rt-modal rt-pop-in" onClick={(event) => event.stopPropagation()}>
             <div className="rt-modal-icon is-bad"><Flag size={26} /></div>
             <h2>Drop this round?</h2>
-            <p>You'll take a {dropType === "first" ? "first drop penalty of 20" : "middle drop penalty of 40"} points and sit out until the next round.</p>
+            <p>
+              You'll take a {dropType === "first" ? "first drop penalty of 20" : "middle drop penalty of 40"} points and sit out
+              until the next round. Your cards{round.pendingAction === "discard" ? ", including the one you just drew," : ""} go
+              back into the closed deck and it is shuffled.
+            </p>
+            {dropType === "first" && (
+              <p className="rt-drop-note">Drops cost 20 until you discard for the first time, then 40.</p>
+            )}
             <div className="rt-modal-actions">
               <button type="button" className="rt-btn rt-btn-ghost" onClick={() => setModal(null)}>Keep playing</button>
               <button type="button" className="rt-btn rt-btn-danger" onClick={confirmDrop}>Drop</button>

@@ -1,4 +1,7 @@
 
+import { shuffleDeck } from "./deck.js";
+import { updateWildJokerLocation } from "./jokerManager.js";
+
 function getCurrentPlayer(round) {
   return round?.players?.find(
     (player) => player.id === round.currentPlayerId
@@ -17,12 +20,11 @@ function getNextActivePlayerIndex(players, currentIndex) {
   return -1;
 }
 
-function isFirstDropAvailable(round, player) {
-  return (
-    !player.hasDrawnFirstTurn &&
-    !player.hasCompletedFirstTurn &&
-    round.pendingAction === "draw"
-  );
+// A drop costs 20 until the player has finished their first turn (drawn AND
+// discarded). That includes dropping right after seeing the first drawn card.
+// Once they have discarded once, any later drop costs 40.
+function isFirstDropAvailable(player) {
+  return !player.hasCompletedFirstTurn;
 }
 
 export function canDropGame(round, playerId) {
@@ -46,7 +48,7 @@ export function getDropType(round, playerId) {
 
   const player = getCurrentPlayer(round);
 
-  return isFirstDropAvailable(round, player)
+  return isFirstDropAvailable(player)
     ? "first"
     : "middle";
 }
@@ -60,20 +62,26 @@ export function dropGame(round, playerId) {
 
   const player = getCurrentPlayer(round);
 
-  const dropType = isFirstDropAvailable(round, player)
+  const dropType = isFirstDropAvailable(player)
     ? "first"
     : "middle";
 
   const dropPenalty = dropType === "first" ? 20 : 40;
+
+  // The dropped hand (with any card just drawn) goes back into the closed
+  // deck, and the deck is shuffled.
+  const closedDeck = shuffleDeck([...(round.closedDeck ?? []), ...player.cards]);
 
   const updatedPlayers = round.players.map((item) => {
     if (item.id !== playerId) return item;
 
     return {
       ...item,
+      cards: [],
       dropped: true,
       dropType,
-      dropPenalty
+      dropPenalty,
+      returnedCardCount: player.cards.length
     };
   });
 
@@ -86,8 +94,10 @@ export function dropGame(round, playerId) {
   );
 
   if (nextIndex === -1) {
-    return {
+    return updateWildJokerLocation({
       ...round,
+      closedDeck,
+      pickedDiscardCardId: null,
       players: updatedPlayers,
       dropOrder,
       status: "completed",
@@ -95,11 +105,13 @@ export function dropGame(round, playerId) {
       currentTurnIndex: -1,
       pendingAction: null,
       drawnCardId: null
-    };
+    });
   }
 
-  return {
+  return updateWildJokerLocation({
     ...round,
+    closedDeck,
+    pickedDiscardCardId: null,
     players: updatedPlayers,
     dropOrder,
     currentTurnIndex: nextIndex,
@@ -107,7 +119,7 @@ export function dropGame(round, playerId) {
     turnNumber: round.turnNumber + 1,
     pendingAction: "draw",
     drawnCardId: null
-  };
+  });
 }
 
 export function getDropPenalty(player) {

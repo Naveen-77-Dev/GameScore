@@ -111,16 +111,18 @@ function getProtectedCardIds(groups, wildRank, player) {
   };
 }
 
+// A player who never got a turn (someone declared before their first turn came)
+// scores half of their points for the round. Players who dropped had a turn.
 function shouldApplyEarlyHalf(round, player) {
   if (!round?.declaration?.earlyDeclaration) {
     return false;
   }
 
-  if (player.id === round.winnerId) {
+  if (player.id === round.winnerId || player.dropped) {
     return false;
   }
 
-  return !player.hasCompletedFirstTurn;
+  return !player.hasCompletedFirstTurn && !player.hasDrawnFirstTurn;
 }
 
 function applyEarlyHalf(points, shouldHalve) {

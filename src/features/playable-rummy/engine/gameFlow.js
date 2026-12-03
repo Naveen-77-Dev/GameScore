@@ -67,7 +67,10 @@ export function refreshFourCardFlags(round) {
 
   if (!changed && knowledge.length === previous.length) return round;
 
-  const everyoneKnows = players.every((player) => knowledge.includes(player.id));
+  // Players who dropped hold no cards and are out of the round, so only the
+  // players still playing need to have seen it for it to become public.
+  const stillPlaying = players.filter((player) => !player.dropped);
+  const everyoneKnows = stillPlaying.length > 0 && stillPlaying.every((player) => knowledge.includes(player.id));
 
   return {
     ...round,
@@ -205,7 +208,10 @@ export function completeValidDeclaration(round, playerId, finishCardId, winningG
     declaration: {
       groups: winningGroups,
       groupsByPlayer,
-      earlyDeclaration: !declarer.hasCompletedFirstTurn,
+      // Someone (not dropped) never got a turn: they score half this round.
+      earlyDeclaration: working.players.some(
+        (player) => player.id !== playerId && !player.dropped && !player.hasCompletedFirstTurn && !player.hasDrawnFirstTurn
+      ),
     },
     currentPlayerId: null,
     currentTurnIndex: -1,

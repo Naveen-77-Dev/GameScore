@@ -177,6 +177,7 @@ export default function RoundResultModal({
                   <strong>{player.name}</strong>
                   <small>
                     {outcome?.reason ?? "—"}
+                    {outcome?.earlyDeclarationHalf && " · half points (no turn yet)"}
                     {eliminated && (
                       <em>
                         <Skull size={11} /> Eliminated
