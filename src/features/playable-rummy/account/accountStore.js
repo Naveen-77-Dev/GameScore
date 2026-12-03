@@ -170,6 +170,9 @@ function guestDataToMove() {
   };
 }
 
+// Name typed on the sign-up form, used when the new account's record is created.
+let pendingSignUpName = null;
+
 // First sign-in creates the player's record with their starting coins.
 async function ensureUserRecord(user) {
   const { db, store } = firebase;
@@ -184,7 +187,13 @@ async function ensureUserRecord(user) {
     }
     const guest = guestDataToMove();
     const balance = guest ? guest.balance : WELCOME_BONUS;
-    const name = (guest?.profile?.name || user.displayName || "Player").trim().slice(0, 20);
+    const name = (
+      pendingSignUpName ||
+      guest?.profile?.name ||
+      user.displayName ||
+      user.email?.split("@")[0] ||
+      "Player"
+    ).trim().slice(0, 20);
     transaction.set(ref, {
       name,
       avatar: guest?.profile?.avatar || "😀",
@@ -295,6 +304,72 @@ const SIGN_IN_ERRORS = {
   "auth/operation-not-allowed": "Google sign-in isn't switched on in Firebase yet.",
   "auth/network-request-failed": "No internet connection. Please try again.",
 };
+
+const EMAIL_ERRORS = {
+  ...SIGN_IN_ERRORS,
+  "auth/operation-not-allowed": "Email sign-in isn't switched on in Firebase yet (Authentication → Sign-in method).",
+  "auth/email-already-in-use": "An account with this email already exists. Log in instead.",
+  "auth/invalid-email": "Please enter a valid email address.",
+  "auth/missing-password": "Please enter your password.",
+  "auth/weak-password": "Use a password with at least 6 characters.",
+  "auth/invalid-credential": "Wrong email or password.",
+  "auth/invalid-login-credentials": "Wrong email or password.",
+  "auth/wrong-password": "Wrong email or password.",
+  "auth/user-not-found": "There's no account with this email. Sign up first.",
+  "auth/too-many-requests": "Too many attempts. Please wait a minute and try again.",
+};
+
+const ACCOUNTS_OFF = "Accounts aren't set up for this website yet. You can play as a guest.";
+
+// New player: create an account with email and password. Their record (name,
+// 1000 welcome coins, or their guest coins) is made on first sign-in as usual.
+export async function signUpWithEmail({ name, email, password }) {
+  if (!isGoogleSignInAvailable()) return { ok: false, message: ACCOUNTS_OFF };
+  const cleanName = String(name ?? "").trim().slice(0, 20);
+  if (!cleanName) return { ok: false, message: "Please enter your player name." };
+  setState({ busy: true });
+  await watchGoogle();
+  const { auth, authApi } = firebase;
+  pendingSignUpName = cleanName;
+  try {
+    const credential = await authApi.createUserWithEmailAndPassword(auth, String(email).trim(), password);
+    authApi.updateProfile(credential.user, { displayName: cleanName }).catch(() => {});
+    return { ok: true };
+  } catch (error) {
+    pendingSignUpName = null;
+    setState({ busy: false });
+    return { ok: false, message: EMAIL_ERRORS[error?.code] ?? "Sign up didn't work. Please try again." };
+  }
+}
+
+// Returning player: log in with email and password.
+export async function signInWithEmail({ email, password }) {
+  if (!isGoogleSignInAvailable()) return { ok: false, message: ACCOUNTS_OFF };
+  setState({ busy: true });
+  await watchGoogle();
+  const { auth, authApi } = firebase;
+  try {
+    await authApi.signInWithEmailAndPassword(auth, String(email).trim(), password);
+    return { ok: true };
+  } catch (error) {
+    setState({ busy: false });
+    return { ok: false, message: EMAIL_ERRORS[error?.code] ?? "Log in didn't work. Please try again." };
+  }
+}
+
+// Email a link to choose a new password.
+export async function resetPassword(email) {
+  if (!isGoogleSignInAvailable()) return { ok: false, message: ACCOUNTS_OFF };
+  if (!String(email ?? "").trim()) return { ok: false, message: "Enter your email address first." };
+  await watchGoogle();
+  const { auth, authApi } = firebase;
+  try {
+    await authApi.sendPasswordResetEmail(auth, String(email).trim());
+    return { ok: true, message: "Check your inbox for a link to reset your password." };
+  } catch (error) {
+    return { ok: false, message: EMAIL_ERRORS[error?.code] ?? "Couldn't send the reset email. Please try again." };
+  }
+}
 
 export async function signInWithGoogle() {
   if (!isGoogleSignInAvailable()) return { ok: false, message: "Google sign-in isn't set up for this website yet." };

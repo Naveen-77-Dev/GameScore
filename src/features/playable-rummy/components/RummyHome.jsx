@@ -306,7 +306,7 @@ export default function RummyHome({ onBack, onSelectMode }) {
             <Gift size={22} />
             <span>
               {account.notice.type === 'moved'
-                ? `Your guest coins (${account.notice.amount.toLocaleString('en-IN')}) and stats are now saved in your Google account.`
+                ? `Your guest coins (${account.notice.amount.toLocaleString('en-IN')}) and stats are now saved in your account.`
                 : `Welcome! ${account.notice.amount.toLocaleString('en-IN')} free coins have been added to your wallet.`}
             </span>
             <button type="button" onClick={clearNotice} aria-label="Dismiss">

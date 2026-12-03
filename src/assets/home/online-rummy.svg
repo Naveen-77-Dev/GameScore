@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="t">
+  <title id="t">A phone showing an online Rummy table with friends, chat and coins</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d2a21"/>
+      <stop offset="1" stop-color="#06140f"/>
+    </linearGradient>
+    <radialGradient id="felt" cx="0.5" cy="0.42" r="0.65">
+      <stop offset="0" stop-color="#17a36a"/>
+      <stop offset="0.55" stop-color="#0f7a52"/>
+      <stop offset="1" stop-color="#064e3b"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbe7a6"/>
+      <stop offset="0.5" stop-color="#e2b65a"/>
+      <stop offset="1" stop-color="#b9832a"/>
+    </linearGradient>
+    <linearGradient id="back" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9f1d1d"/>
+      <stop offset="1" stop-color="#6b1010"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- glow -->
+  <ellipse cx="240" cy="178" rx="210" ry="120" fill="#10b981" opacity="0.10"/>
+
+  <!-- phone -->
+  <g filter="url(#shadow)">
+    <rect x="62" y="48" width="356" height="214" rx="30" fill="#0b0f0e"/>
+    <rect x="70" y="56" width="340" height="198" rx="24" fill="url(#bg)"/>
+    <rect x="404" y="132" width="4" height="46" rx="2" fill="#1f2a26"/>
+  </g>
+
+  <!-- table -->
+  <ellipse cx="240" cy="160" rx="128" ry="66" fill="#3b2412"/>
+  <ellipse cx="240" cy="160" rx="120" ry="59" fill="url(#felt)"/>
+  <ellipse cx="240" cy="160" rx="100" ry="46" fill="none" stroke="#f6dc95" stroke-opacity="0.18" stroke-width="1.5"/>
+
+  <!-- piles -->
+  <g filter="url(#soft)">
+    <rect x="196" y="137" width="30" height="42" rx="4" fill="url(#back)" stroke="#f6dc95" stroke-width="1.2"/>
+    <rect x="193" y="134" width="30" height="42" rx="4" fill="url(#back)" stroke="#f6dc95" stroke-width="1.2"/>
+    <rect x="236" y="136" width="30" height="42" rx="4" fill="#fffdf5" transform="rotate(8 251 157)"/>
+    <text x="243" y="152" font-family="Georgia, serif" font-size="11" font-weight="700" fill="#b91c1c" transform="rotate(8 251 157)">7</text>
+    <text x="246" y="168" font-family="Georgia, serif" font-size="14" fill="#b91c1c" transform="rotate(8 251 157)">♥</text>
+  </g>
+
+  <!-- players around the table -->
+  <g font-family="Arial, sans-serif">
+    <circle cx="240" cy="82" r="15" fill="#0c241c" stroke="url(#gold)" stroke-width="2.5"/>
+    <text x="240" y="88" font-size="15" text-anchor="middle">😎</text>
+    <circle cx="112" cy="150" r="15" fill="#0c241c" stroke="url(#gold)" stroke-width="2.5"/>
+    <text x="112" y="156" font-size="15" text-anchor="middle">🦊</text>
+    <circle cx="368" cy="150" r="15" fill="#0c241c" stroke="#34d399" stroke-width="2.5"/>
+    <text x="368" y="156" font-size="15" text-anchor="middle">🐼</text>
+  </g>
+
+  <!-- chat bubble -->
+  <g filter="url(#soft)">
+    <rect x="262" y="64" width="78" height="26" rx="13" fill="#fffdf5"/>
+    <path d="M268 86 L262 96 L278 88 Z" fill="#fffdf5"/>
+    <text x="301" y="82" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#1c1917" text-anchor="middle">Nice move!</text>
+  </g>
+  <text x="392" y="128" font-family="Arial, sans-serif" font-size="18">🔥</text>
+
+  <!-- my hand -->
+  <g filter="url(#soft)" font-family="Georgia, serif" font-weight="700">
+    <g transform="rotate(-16 240 300)">
+      <rect x="180" y="200" width="34" height="48" rx="4" fill="#fffdf5"/>
+      <text x="185" y="214" font-size="11" fill="#111">A</text><text x="187" y="230" font-size="14" fill="#111">♠</text>
+    </g>
+    <g transform="rotate(-6 240 300)">
+      <rect x="205" y="196" width="34" height="48" rx="4" fill="#fffdf5"/>
+      <text x="210" y="210" font-size="11" fill="#111">2</text><text x="212" y="226" font-size="14" fill="#111">♠</text>
+    </g>
+    <g transform="rotate(5 240 300)">
+      <rect x="230" y="196" width="34" height="48" rx="4" fill="#fffdf5"/>
+      <text x="235" y="210" font-size="11" fill="#111">3</text><text x="237" y="226" font-size="14" fill="#111">♠</text>
+    </g>
+    <g transform="rotate(15 240 300)">
+      <rect x="255" y="200" width="34" height="48" rx="4" fill="#fffdf5" stroke="#a78bfa" stroke-width="2"/>
+      <text x="259" y="214" font-size="10" fill="#7c3aed">J★</text><text x="262" y="232" font-size="14" fill="#7c3aed">★</text>
+    </g>
+  </g>
+
+  <!-- wifi signal -->
+  <g fill="none" stroke="#34d399" stroke-linecap="round" stroke-width="5">
+    <path d="M404 44 a26 26 0 0 1 36 0"/>
+    <path d="M412 54 a14 14 0 0 1 20 0"/>
+  </g>
+  <circle cx="422" cy="64" r="4" fill="#34d399"/>
+
+  <!-- coins -->
+  <g filter="url(#soft)">
+    <ellipse cx="58" cy="252" rx="20" ry="8" fill="#a9771f"/>
+    <ellipse cx="58" cy="246" rx="20" ry="8" fill="#c99235"/>
+    <ellipse cx="58" cy="240" rx="20" ry="8" fill="url(#gold)"/>
+    <ellipse cx="84" cy="266" rx="20" ry="8" fill="#a9771f"/>
+    <ellipse cx="84" cy="260" rx="20" ry="8" fill="url(#gold)"/>
+    <text x="58" y="244" font-family="Arial, sans-serif" font-size="9" font-weight="800" fill="#6b4a12" text-anchor="middle">GS</text>
+  </g>
+</svg>

@@ -248,7 +248,7 @@ export function createRoomServer(io) {
     if (fee > 0) {
       const payers = humanSeats(room).map((seat) => ({ uid: seat.uid, name: seat.name }));
       if (payers.some((payer) => !payer.uid)) {
-        throw new Error("Everyone in a coin room must be signed in with Google.");
+        throw new Error("Everyone in a coin room must be signed in to an account.");
       }
       await chargeEntryFees(payers, fee, matchId);
       coins = { fee, pool: fee * payers.length, settled: false };
@@ -360,7 +360,7 @@ export function createRoomServer(io) {
   const checkCanJoin = async (room, token, uid) => {
     const fee = room.settings.entryFee || 0;
     if (fee === 0 || seatOf(room, token)) return;
-    if (!uid) throw new Error(`This room has a ${fee}-coin entry fee. Sign in with Google to join.`);
+    if (!uid) throw new Error(`This room has a ${fee}-coin entry fee. Log in or sign up to join.`);
     if (room.seats.some((seat) => seat.uid === uid)) throw new Error("You're already in this room on another device.");
     if ((await getBalance(uid)) < fee) throw new Error(`You need ${fee} coins to join this room.`);
   };
@@ -415,7 +415,7 @@ export function createRoomServer(io) {
       const uid = await verifyPlayer(data.idToken);
       if (entryFee > 0) {
         if (!coinsEnabled()) throw new Error("Coin rooms aren't available yet. Create a free room instead.");
-        if (!uid) throw new Error("Sign in with Google to create a coin room.");
+        if (!uid) throw new Error("Log in or sign up to create a coin room.");
         if ((await getBalance(uid)) < entryFee) throw new Error(`You need ${entryFee} coins for this entry fee.`);
       }
       const room = {

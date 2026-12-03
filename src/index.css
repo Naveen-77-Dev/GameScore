@@ -1,11 +1,67 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+/* GameScore — one theme for the whole app ("Midnight Felt"):
+   deep emerald-black surfaces, card-table green, and warm gold for actions.
+   Every screen (home, score tracker, Rummy menus and the table) uses these tokens. */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Outfit:wght@500;600;700;800&display=swap');
 
 :root {
-  font-family: 'DM Sans', sans-serif;
+  color-scheme: dark;
+
+  /* surfaces */
+  --gs-bg: #05110d;
+  --gs-bg-2: #081a14;
+  --gs-surface: rgba(13, 38, 30, 0.72);
+  --gs-surface-solid: #0c241c;
+  --gs-surface-2: rgba(255, 255, 255, 0.045);
+  --gs-surface-3: rgba(255, 255, 255, 0.08);
+  --gs-felt: #0f7a52;
+  --gs-felt-deep: #064e3b;
+
+  /* text */
+  --gs-text: #f6f2e7;
+  --gs-text-2: #cfdcd5;
+  --gs-muted: #8fa89d;
+  --gs-faint: #5f776d;
+
+  /* accents */
+  --gs-gold: #e2b65a;
+  --gs-gold-soft: #f6dc95;
+  --gs-gold-deep: #a9771f;
+  --gs-gold-grad: linear-gradient(135deg, #fbe7a6 0%, #e2b65a 48%, #b9832a 100%);
+  --gs-emerald: #34d399;
+  --gs-emerald-deep: #059669;
+  --gs-danger: #f87171;
+  --gs-danger-deep: #b91c1c;
+  --gs-info: #60a5fa;
+  --gs-purple: #a78bfa;
+
+  /* lines */
+  --gs-line: rgba(246, 220, 149, 0.16);
+  --gs-line-soft: rgba(255, 255, 255, 0.08);
+  --gs-line-strong: rgba(246, 220, 149, 0.38);
+
+  /* shape */
+  --gs-radius-sm: 10px;
+  --gs-radius: 14px;
+  --gs-radius-lg: 20px;
+  --gs-radius-xl: 28px;
+  --gs-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --gs-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --gs-glow-gold: 0 10px 28px rgba(226, 182, 90, 0.28);
+
+  /* type */
+  --gs-font: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gs-display: 'Outfit', 'DM Sans', system-ui, sans-serif;
+
+  --gs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  font-family: var(--gs-font);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color: var(--gs-text);
+  background: var(--gs-bg);
 }
 
 * {
@@ -22,16 +78,84 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  color: var(--gs-text);
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(16, 122, 82, 0.28), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(226, 182, 90, 0.10), transparent 60%),
+    linear-gradient(180deg, var(--gs-bg-2), var(--gs-bg) 55%);
+  background-attachment: fixed;
 }
 
-button, input, select {
-  font-family: inherit;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
 button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: not-allowed;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--gs-display);
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gs-gold-soft);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(226, 182, 90, 0.35);
+}
+
 #root {
   min-height: 100vh;
+}
+
+/* Thin, themed scrollbars everywhere. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(246, 220, 149, 0.25) transparent;
+}
+
+/* Native selects: keep the option list readable on dark surfaces. */
+select option {
+  color: #0c241c;
+  background: #f6f2e7;
+}
+
+@keyframes gs-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gs-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gs-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -243,9 +243,9 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
                 </select>
                 <p className="rummy-lobby-hint">
                   {!isGoogle
-                    ? 'Coin rooms are for Google players. Sign in with Google from your profile to create one.'
+                    ? 'Coin rooms are for signed-in players. Log in or sign up from your profile to create one.'
                     : entryFee > 0
-                      ? `Every player pays ${entryFee} coins when the match starts. The winner takes the whole pool. Only Google players can join.`
+                      ? `Every player pays ${entryFee} coins when the match starts. The winner takes the whole pool. Only signed-in players can join.`
                       : 'No coins needed. Anyone can join, including guests.'}
                 </p>
               </div>

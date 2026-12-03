@@ -256,7 +256,8 @@ export default function RummyLobby({ mode, profile, initialJoinCode, onBack, onS
     onBack?.()
   }
 
-  const PlayerCountSelector = () => (
+  // Called as a function (not <PlayerCountSelector />) so React keeps its inputs between renders.
+  const renderPlayerCountSelector = () => (
     <div className="rummy-player-count-grid">
       {[2, 3, 4, 5, 6].map(count => (
         <button
@@ -275,7 +276,8 @@ export default function RummyLobby({ mode, profile, initialJoinCode, onBack, onS
     </div>
   )
 
-  const PrizePool = () => (
+  // Called as a function (not <PrizePool />) so React keeps its inputs between renders.
+  const renderPrizePool = () => (
     <div className="rummy-lobby-summary">
       <div className="rummy-lobby-summary-icon">
         <Coins size={30} />
@@ -291,7 +293,8 @@ export default function RummyLobby({ mode, profile, initialJoinCode, onBack, onS
     </div>
   )
 
-  const SettingsFields = () => (
+  // Called as a function (not <SettingsFields />) so React keeps its inputs between renders.
+  const renderSettingsFields = () => (
     <>
       <div className="rummy-lobby-field">
         <label htmlFor="rummy-entry-fee">
@@ -377,7 +380,7 @@ export default function RummyLobby({ mode, profile, initialJoinCode, onBack, onS
 
               <div className="rummy-lobby-field">
                 <label>Number of Players</label>
-                <PlayerCountSelector />
+                {renderPlayerCountSelector()}
               </div>
 
               <div className="rummy-lobby-field">
@@ -418,8 +421,8 @@ export default function RummyLobby({ mode, profile, initialJoinCode, onBack, onS
                 </div>
               </div>
 
-              <SettingsFields />
-              <PrizePool />
+              {renderSettingsFields()}
+              {renderPrizePool()}
 
               {error && (
                 <p className="rummy-lobby-error">{error}</p>
@@ -502,11 +505,11 @@ export default function RummyLobby({ mode, profile, initialJoinCode, onBack, onS
 
                   <div className="rummy-lobby-field">
                     <label>Number of Players</label>
-                    <PlayerCountSelector />
+                    {renderPlayerCountSelector()}
                   </div>
 
-                  <SettingsFields />
-                  <PrizePool />
+                  {renderSettingsFields()}
+                  {renderPrizePool()}
 
                   {error && (
                     <p className="rummy-lobby-error">{error}</p>
@@ -732,7 +735,7 @@ export default function RummyLobby({ mode, profile, initialJoinCode, onBack, onS
                     )}
                   </div>
 
-                  <PrizePool />
+                  {renderPrizePool()}
 
                   <div className="rummy-room-server-note">
                     <ShieldCheck size={18} />

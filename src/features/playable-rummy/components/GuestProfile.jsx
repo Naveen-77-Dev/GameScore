@@ -105,7 +105,7 @@ export default function GuestProfile({ initialProfile, onBack, onContinue, editi
 
         {!editing && (
           <p className="rummy-profile-note">
-            Sign in with Google any time from your profile to keep your coins on every device.
+            Create an account any time from your profile to keep your coins on every device.
           </p>
         )}
 

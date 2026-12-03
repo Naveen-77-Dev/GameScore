@@ -52,10 +52,11 @@
 }
 
 .rt-screen {
-  --gold: #d6ad55;
-  --gold-light: #f4df9b;
+  /* Table colours follow the app-wide theme (src/index.css). */
+  --gold: var(--gs-gold);
+  --gold-light: var(--gs-gold-soft);
   --ivory: #fffdf5;
-  --muted: #b8c9c0;
+  --muted: var(--gs-text-2);
   --felt: #0d7a50;
   --felt-dark: #04331f;
   --panel: rgba(4, 28, 21, 0.82);
@@ -78,7 +79,7 @@
   background:
     radial-gradient(ellipse at 50% 30%, rgba(16, 110, 79, 0.45), transparent 60%),
     linear-gradient(160deg, #022c22, #021712 60%, #03140f);
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--gs-font);
 }
 
 .rt-screen *,

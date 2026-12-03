@@ -37,7 +37,7 @@ export default function ProfileScreen({ onBack, onEdit }) {
           <h1>{profile?.name ?? 'Player'}</h1>
           <span className={`rummy-account-badge ${isGoogle ? 'is-google' : ''}`}>
             {isGoogle ? <GoogleLogo size={14} /> : <Smartphone size={14} />}
-            {isGoogle ? account.email ?? 'Google account' : 'Guest · saved on this device'}
+            {isGoogle ? account.email ?? 'Signed in' : 'Guest · saved on this device'}
           </span>
         </div>
 
@@ -77,7 +77,7 @@ export default function ProfileScreen({ onBack, onEdit }) {
 
         {!isGoogle && googleSignInAvailable() && (
           <div className="rummy-account-upgrade">
-            <p>Sign in with Google to keep your coins and stats on every device.</p>
+            <p>Create an account or sign in with Google to keep your coins and stats on every device.</p>
             <button type="button" className="rummy-google-button" onClick={handleGoogle} disabled={account.busy}>
               {account.busy ? <Loader2 size={18} className="rummy-spin" /> : <GoogleLogo />}
               <span>{account.busy ? 'Signing in…' : 'Sign in with Google'}</span>
@@ -93,7 +93,7 @@ export default function ProfileScreen({ onBack, onEdit }) {
           </button>
           <button type="button" className="rummy-guest-button is-subtle" onClick={handleSignOut}>
             <LogOut size={17} />
-            <span>{isGoogle ? 'Sign out' : 'Switch account'}</span>
+            <span>{isGoogle ? 'Sign out' : 'Log in or sign up'}</span>
           </button>
         </div>
       </section>

@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Trophy, Plus, Undo2, RotateCcw, Users, Spade,
-  Trash2, Settings, Play, CheckCircle2, ChevronDown,
+  Trash2, Play, CheckCircle2, ChevronDown,
   ChevronUp, Crown, History, Flag, Medal, AlertCircle,
-  BarChart3, Star, Sun, Moon, Zap, Target, Award
+  BarChart3, Star, Zap, Target, Award, ArrowLeft
 } from "lucide-react";
 import "./App.css";
+import HomePage from "./components/HomePage";
 import RummyHome from "./features/playable-rummy/components/RummyHome";
 import RummyTable from "./features/playable-rummy/components/RummyTable";
 import "./features/playable-rummy/styles/rummy.css";
@@ -117,41 +118,19 @@ function App() {
     saved.archivedGameIds || []
   );
   const [matchId, setMatchId] = useState(saved.matchId || "");
-  const [theme, setTheme] = useState(saved.theme || "dark");
-  const [showSettings, setShowSettings] = useState(false);
-  const settingsRef = useRef(null);
   const [expandedRound, setExpandedRound] = useState(null);
 
-
-  // Apply the selected theme globally to every screen and component.
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    document.body.setAttribute("data-theme", theme);
-  }, [theme]);
-
-
-  useEffect(() => {
-    const handleOutsideClick = (event) => {
-      if (
-        settingsRef.current &&
-        !settingsRef.current.contains(event.target)
-      ) {
-        setShowSettings(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-    };
-  }, []);
-
-  // Controls navigation between the existing tracker and playable Rummy.
+  // Screens: "home" (landing page), "tracker" (score sheet for real cards),
+  // "playable-rummy" (Rummy menus) and "playing-rummy" (the table).
   // An online invite link (?room=CODE) opens Rummy directly.
   const [currentScreen, setCurrentScreen] = useState(() =>
-    new URLSearchParams(window.location.search).has("room") ? "playable-rummy" : "tracker"
+    new URLSearchParams(window.location.search).has("room") ? "playable-rummy" : "home"
   );
+
+  // Each screen starts at the top of the page.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentScreen]);
   const [rummyGameConfig, setRummyGameConfig] = useState(null);
 
   useEffect(() => {
@@ -161,7 +140,7 @@ function App() {
         JSON.stringify({
           game, players, scores, rounds, inputs, bidInputs,
           bidsConfirmed, showWinner, limit, callBreakTarget, isStarted,
-          isEnded, career, archivedGameIds, matchId, theme
+          isEnded, career, archivedGameIds, matchId
         })
       );
     } catch (error) {
@@ -170,7 +149,7 @@ function App() {
   }, [
     game, players, scores, rounds, inputs, bidInputs,
     bidsConfirmed, showWinner, limit, callBreakTarget, isStarted, isEnded,
-    career, archivedGameIds, matchId, theme
+    career, archivedGameIds, matchId
   ]);
 
   const total = (player) => number(scores[player]);
@@ -300,7 +279,8 @@ function App() {
   const renamePlayer = (index, newName) => {
     const oldName = players[index];
 
-    if (!oldName || oldName === newName) return;
+    // An emptied name ("") can still be typed into again.
+    if (oldName === undefined || oldName === newName) return;
 
     setPlayers((previous) =>
       previous.map((p, i) => (i === index ? newName : p))
@@ -838,7 +818,7 @@ function App() {
   if (currentScreen === "playable-rummy") {
     return (
       <RummyHome
-        onBack={() => setCurrentScreen("tracker")}
+        onBack={() => setCurrentScreen("home")}
         onSelectMode={(config) => {
           setRummyGameConfig(config);
           setCurrentScreen("playing-rummy");
@@ -847,65 +827,49 @@ function App() {
     );
   }
 
+  if (currentScreen === "home") {
+    return (
+      <HomePage
+        onPlayOnline={() => setCurrentScreen("playable-rummy")}
+        onOpenTracker={() => setCurrentScreen("tracker")}
+      />
+    );
+  }
+
   return (
-    <main className={`app ${theme}-theme`}>
+    <main className="app">
       <header className="topbar">
+        <button
+          type="button"
+          className="topbar-back"
+          onClick={() => setCurrentScreen("home")}
+          aria-label="Back to home"
+        >
+          <ArrowLeft size={18} /> <span>Home</span>
+        </button>
+
         <div className="brand">
-          <div className="brand-icon"><Spade size={25} /></div>
+          <div className="brand-icon"><Spade size={22} /></div>
           <div>
             <h1>Game<span>Score</span></h1>
-            <p>YOUR GAME. YOUR SCORE.</p>
+            <p>SCORE TRACKER</p>
           </div>
         </div>
 
-        <div className="settings-dropdown-wrapper" ref={settingsRef}>
-          <button
-            className="icon-btn settings-trigger"
-            onClick={() => setShowSettings((previous) => !previous)}
-            aria-label="Settings"
-            aria-expanded={showSettings}
-          >
-            <Settings size={20} />
-          </button>
-
-          {showSettings && (
-            <div className="settings-dropdown">
-              <div className="settings-dropdown-title">Appearance</div>
-
-              <div className="settings-theme-toggle">
-                <button
-                  className={theme === "light" ? "active" : ""}
-                  onClick={() => setTheme("light")}
-                  aria-label="Light theme"
-                  title="Light theme"
-                >
-                  <Sun size={19} />
-                </button>
-
-                <button
-                  className={theme === "dark" ? "active" : ""}
-                  onClick={() => setTheme("dark")}
-                  aria-label="Dark theme"
-                  title="Dark theme"
-                >
-                  <Moon size={19} />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+        <button
+          type="button"
+          className="topbar-play"
+          onClick={() => setCurrentScreen("playable-rummy")}
+          title="Play Rummy online"
+        >
+          <Play size={16} /> <span>Play Rummy</span>
+        </button>
       </header>
 
       <section className="hero">
-        <p className="eyebrow">SCORE MANAGEMENT</p>
+        <p className="eyebrow">PLAYING WITH REAL CARDS</p>
         <h2>Every round <span>counts.</span></h2>
-        <p>Keep track of every move, every trick and every win.</p>
-        <button
-          className="primary-btn"
-          onClick={() => setCurrentScreen("playable-rummy")}
-        >
-          <Play size={17} /> Play Rummy
-        </button>
+        <p>Pick the game, add your players and record each round. Totals, eliminations and the winner are worked out for you.</p>
       </section>
 
       <section className="game-switch">
@@ -989,7 +953,9 @@ function App() {
         )}
 
         {players.map((player, index) => (
-          <div className="player-row" key={player}>
+          // Keyed by position: the name changes while it is typed, and a
+          // changing key would rebuild the input and drop the cursor.
+          <div className="player-row" key={index}>
             <div className="player-name">
               <span className="avatar">{index + 1}</span>
               <div>
