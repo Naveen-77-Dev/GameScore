@@ -21,6 +21,7 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  Lightbulb,
 } from "lucide-react";
 
 import { initializeRound } from "../engine/roundManager";
@@ -47,6 +48,7 @@ import {
   getMatchStanding,
 } from "../engine/gameFlow";
 import { decideBotDraw, decideBotFinish, decideBotTransfer, decideTimeoutMove } from "../engine/botPlayer";
+import { suggestDiscards, suggestDraw } from "../engine/discardAdvisor";
 import {
   syncLayout,
   layoutToCards,
@@ -57,7 +59,7 @@ import {
 } from "../engine/handLayout";
 import { creditCoins, spendCoins } from "../engine/walletManager";
 import { recordGameStarted, recordGameWon } from "../account/accountStore";
-import { getCardLabel, getSuitSymbol, TIMING, BOT_NAMES, AVATARS } from "../util/gameConstants";
+import { getCardLabel, getSuitSymbol, TIMING, BOT_NAMES, AVATARS, NEXT_ROUND_SECONDS } from "../util/gameConstants";
 
 import PlayingCard from "./PlayingCard";
 import PlayerHand from "./PlayerHand";
@@ -65,6 +67,7 @@ import FlyingCards, { useFlights } from "./FlyingCards";
 import { useFullscreenMode } from "../util/useFullscreenMode";
 import RoundResultModal from "./RoundResultModal";
 import RummyWalletButton from "./RummyWalletButton";
+import TableChat, { ChatBubble, useChatBubbles } from "./TableChat";
 import {
   useOnline,
   getSocket,
@@ -73,8 +76,10 @@ import {
   sendAction,
   requestNextRound,
   requestNewMatch,
+  sendChat,
 } from "../online/onlineClient";
 import "../styles/rummyTable.css";
+import "../styles/tableExtras.css";
 
 // ---------------------------------------------------------------------------
 // Configuration helpers
@@ -180,6 +185,14 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
   const [playAgainError, setPlayAgainError] = useState("");
   const [onlineMeta, setOnlineMeta] = useState({ you: null, deadline: null, offset: 0 });
   const [now, setNow] = useState(() => Date.now());
+  // A card being dragged from the hand, and whether it is over the open pile.
+  const [dragHint, setDragHint] = useState(null);
+  // "Suggest" result: { key, type: "draw" | "discard", ... } for the current hand.
+  const [suggestion, setSuggestion] = useState(null);
+  const [thinking, setThinking] = useState(false);
+  // Wild Joker: players who just saw it (seat glow) and the all-revealed announcement.
+  const [wildFlash, setWildFlash] = useState(() => new Set());
+  const [wildAnnounce, setWildAnnounce] = useState(null);
 
   const { flights, fly, finish } = useFlights();
 
@@ -210,6 +223,8 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     [seatList]
   );
   const isBot = useCallback((player) => Boolean(player && meta[player.name]?.isBot), [meta]);
+  const chatMessages = isOnlineGame ? online.chat ?? [] : [];
+  const bubbles = useChatBubbles(chatMessages);
   const ownerName = isOnlineGame
     ? online.seatName
     : config.players.find((seat) => !seat.isBot)?.name ?? config.players[0]?.name;
@@ -345,6 +360,43 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wildRevealKey, busy, modal]);
 
+  // Everyone may see WHO has seen the Wild Joker, never the card itself. When a
+  // player sees it, their seat glows; once all have, it is shown to everyone.
+  const wildKnowledge = round?.wildJokerKnowledge ?? [];
+  const wildPublic = Boolean(round?.hiddenWildJoker?.publiclyRevealed);
+  const knowledgeKey = wildKnowledge.join(",");
+  const wildSeenRef = useRef({ roundId: null, ids: [], isPublic: false });
+  useEffect(() => {
+    if (!round) return;
+    const previous = wildSeenRef.current;
+    const sameRound = previous.roundId === round.id;
+    wildSeenRef.current = { roundId: round.id, ids: wildKnowledge, isPublic: wildPublic };
+    if (!sameRound || round.status !== "playing") return;
+
+    const others = wildKnowledge.filter((id) => !previous.ids.includes(id) && id !== viewerId);
+    if (others.length) {
+      setWildFlash(new Set(others));
+      if (!wildPublic) {
+        const names = others.map(nameOf).join(" & ");
+        showToast(`👁 ${names} ${others.length > 1 ? "have" : "has"} seen the Wild Joker`);
+      }
+    }
+    if (wildPublic && !previous.isPublic) setWildAnnounce({ id: Date.now() });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [round?.id, knowledgeKey, wildPublic]);
+
+  useEffect(() => {
+    if (!wildFlash.size) return undefined;
+    const timer = setTimeout(() => setWildFlash(new Set()), 2800);
+    return () => clearTimeout(timer);
+  }, [wildFlash]);
+
+  useEffect(() => {
+    if (!wildAnnounce) return undefined;
+    const timer = setTimeout(() => setWildAnnounce(null), 3600);
+    return () => clearTimeout(timer);
+  }, [wildAnnounce]);
+
   // ----- round completion -----------------------------------------------------
 
   const finishRound = useCallback(
@@ -368,7 +420,15 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
         }
       }
 
-      setTimeout(() => setRoundEnd({ standing, prizeMessage }), 700);
+      setTimeout(
+        () =>
+          setRoundEnd({
+            standing,
+            prizeMessage,
+            autoNextAt: standing.matchOver ? null : Date.now() + NEXT_ROUND_SECONDS * 1000,
+          }),
+        700
+      );
     },
     [config.entryFee, config.matchId, config.players, ownerName]
   );
@@ -435,11 +495,11 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     await fly(source, target, card, options);
   };
 
-  const handleDiscard = async () => {
-    if (!canDiscard) return;
+  const handleDiscard = async (cardId = selectedId) => {
+    if (!inDiscardPhase || busy || !cardId) return;
     if (isOnlineGame) {
       setBusy(true);
-      const reply = await sendAction({ type: "discard", cardId: selectedId });
+      const reply = await sendAction({ type: "discard", cardId });
       if (!reply.ok) {
         setBusy(false);
         showToast(reply.message, "error");
@@ -450,18 +510,74 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     }
     let next;
     try {
-      next = discardCard(round, viewer.id, selectedId);
+      next = discardCard(round, viewer.id, cardId);
     } catch (error) {
       showToast(error.message, "error");
       return;
     }
     setBusy(true);
-    await flyFromHand(selectedId, discardRef.current);
+    await flyFromHand(cardId, discardRef.current);
     setSelectedIds([]);
     commit(next);
     setHiddenIds(new Set());
     setBusy(false);
   };
+
+  // A card dragged from the hand and dropped on the open pile.
+  const handleDiscardDrop = (cardId) => {
+    if (!isMyTurn) return showToast("Wait for your turn to discard.");
+    if (awaitingTransfer) return showToast("Accept or decline the passed card first.");
+    if (!inDiscardPhase) return showToast("Draw a card first, then drag a card here to discard it.");
+    handleDiscard(cardId);
+  };
+
+  // ----- suggestions ------------------------------------------------------------
+
+  const suggestKey = viewer && round ? `${round.id}:${round.turnNumber}:${round.pendingAction}:${handKey}` : null;
+  const activeSuggestion = suggestion?.key === suggestKey ? suggestion : null;
+  const canSuggest =
+    isMyTurn && !busy && !viewer.dropped && (round.pendingAction === "draw" || round.pendingAction === "discard");
+
+  const handleSuggest = () => {
+    if (!canSuggest || thinking) return;
+    if (activeSuggestion) {
+      setSuggestion(null);
+      return;
+    }
+    const key = suggestKey;
+    const snapshot = round;
+    const playerId = viewer.id;
+    setThinking(true);
+    // Let the button show "Thinking…" before the (short) calculation runs.
+    setTimeout(() => {
+      try {
+        if (snapshot.pendingAction === "draw") {
+          setSuggestion({ key, type: "draw", ...suggestDraw(snapshot, playerId) });
+        } else {
+          const options = suggestDiscards(snapshot, playerId);
+          if (!options.length) throw new Error("No suggestion for this hand.");
+          setSuggestion({ key, type: "discard", options: options.slice(0, 3) });
+          setSelectedIds([options[0].card.id]);
+        }
+      } catch (error) {
+        showToast(error.message, "error");
+      } finally {
+        setThinking(false);
+      }
+    }, 30);
+  };
+
+  const suggestedIds = new Map(
+    activeSuggestion?.type === "discard"
+      ? activeSuggestion.options.map((option, index) => [
+          option.card.id,
+          {
+            rank: index === 0 ? "best" : "alt",
+            label: index === 0 ? (option.points === 0 ? "FINISH" : "BEST") : `#${index + 1}`,
+          },
+        ])
+      : []
+  );
 
   const openDeclare = () => {
     if (!canDeclare) return;
@@ -680,6 +796,8 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     setRoundEnd(null);
     setModal(null);
     setPlayAgainError("");
+    setSuggestion(null);
+    setDragHint(null);
     lastViewerRef.current = null;
   };
 
@@ -841,7 +959,10 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                   : `${standing.matchWinner.name} takes the ${pool.toLocaleString("en-IN")} coin prize pool.`;
             }
           }
-          setTimeout(() => setRoundEnd({ standing, prizeMessage }), sameRound ? 700 : 0);
+          // The server deals the next round itself; the local timer is only a fallback.
+          const serverNext = payload.nextRoundAt ? payload.nextRoundAt - (payload.serverTime - Date.now()) + 800 : null;
+          const autoNextAt = standing?.matchOver ? null : serverNext ?? Date.now() + NEXT_ROUND_SECONDS * 1000 + 700;
+          setTimeout(() => setRoundEnd({ standing, prizeMessage, autoNextAt }), sameRound ? 700 : 0);
         }
       }
     } finally {
@@ -918,9 +1039,20 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
         commit(next);
       } else if (move.type === "discard") {
         const next = discardCard(snapshot, actor.id, move.cardId);
+        const thrown = actor.cards.find((card) => card.id === move.cardId);
         await flyFromHand(move.cardId, discardRef.current);
         commit(next);
         setHiddenIds(new Set());
+        showToast(`Time's up! ${getCardLabel(thrown)} was discarded for ${actor.name}.`);
+      } else if (move.type === "declare") {
+        const evaluation = evaluateDeclaration(snapshot, actor.id, move.cardId, move.groups ?? []);
+        const next = evaluation.valid
+          ? completeValidDeclaration(snapshot, actor.id, move.cardId, evaluation.groups)
+          : completeInvalidDeclaration(snapshot, actor.id, move.cardId);
+        await flyFromHand(move.cardId, discardRef.current);
+        commit(next);
+        setHiddenIds(new Set());
+        showToast(`Time's up! ${actor.name}'s hand was complete, so it was declared.`, "success");
       } else if (move.type === "declineTransfer") {
         commit(declineSpecialTransfer(snapshot, actor.id));
         showToast("Time's up! The passed card was declined.");
@@ -1132,7 +1264,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                 <div
                   key={player.id}
                   ref={(element) => { seatRefs.current[player.id] = element; }}
-                  className={`rt-seat ${active ? "is-active" : ""} ${player.dropped ? "is-dropped" : ""} ${seatMeta.connected === false ? "is-offline" : ""}`}
+                  className={`rt-seat ${active ? "is-active" : ""} ${player.dropped ? "is-dropped" : ""} ${seatMeta.connected === false ? "is-offline" : ""} ${wildFlash.has(player.id) ? "is-wild-flash" : ""} ${sx > 0.25 ? "is-right" : ""}`}
                   style={{
                     "--sx": sx.toFixed(3),
                     "--sy": sy.toFixed(3),
@@ -1144,8 +1276,14 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                   <div className="rt-seat-avatar">
                     <span>{seatMeta.avatar ?? player.name[0]}</span>
                     {round.dealerIndex === player.seatIndex && <b className="rt-dealer-chip" title="Dealer">D</b>}
+                    {wildKnowledge.includes(player.id) && (
+                      <b className="rt-wild-seen" title={`${player.name} has seen the Wild Joker`} aria-label="Has seen the Wild Joker">
+                        👁
+                      </b>
+                    )}
                   </div>
                   <div className="rt-seat-info">
+                    <ChatBubble message={bubbles[player.name]} />
                     <strong>{player.name}</strong>
                     <small>
                       {player.dropped
@@ -1178,7 +1316,9 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                 <button
                   type="button"
                   ref={closedRef}
-                  className={`rt-pile rt-closed ${canDrawClosed ? "is-drawable" : ""}`}
+                  className={`rt-pile rt-closed ${canDrawClosed ? "is-drawable" : ""} ${
+                    activeSuggestion?.type === "draw" && activeSuggestion.source === "closed" ? "is-suggested" : ""
+                  }`}
                   onClick={() => handleDraw("closed")}
                   disabled={!canDrawClosed}
                   aria-label={`Closed deck, ${round.closedDeck.length} cards. Draw a card.`}
@@ -1194,7 +1334,14 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                 <button
                   type="button"
                   ref={discardRef}
-                  className={`rt-pile rt-discard ${canDrawDiscard ? "is-drawable" : ""}`}
+                  data-drop-discard="true"
+                  className={[
+                    "rt-pile rt-discard",
+                    canDrawDiscard ? "is-drawable" : "",
+                    dragHint && inDiscardPhase && !busy ? "is-drop-ready" : "",
+                    dragHint?.overDiscard ? "is-drop-hover" : "",
+                    activeSuggestion?.type === "draw" && activeSuggestion.source === "discard" ? "is-suggested" : "",
+                  ].join(" ")}
                   onClick={() => handleDraw("discard")}
                   disabled={!canDrawDiscard}
                   aria-label={`Open pile, top card ${getCardLabel(topDiscard)}. Pick it up.`}
@@ -1214,7 +1361,10 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                   <span className="rt-pile-label">Open · {round.discardPile.length}</span>
                 </button>
 
-                <div className={`rt-pile rt-wild ${wildKnown ? "is-known" : ""}`} title="Wild Joker">
+                <div
+                  className={`rt-pile rt-wild ${wildKnown ? "is-known" : ""} ${wildAnnounce ? "is-public-reveal" : ""}`}
+                  title={`Wild Joker · seen by ${wildKnowledge.length} of ${players.length} players`}
+                >
                   <div className="rt-stack">
                     {wildKnown ? (
                       <PlayingCard card={wildCard} isWild className="rt-wild-face" />
@@ -1226,6 +1376,11 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                     {wildKnown
                       ? `Wild · ${viewerJoker.rank}${getSuitSymbol(viewerJoker.suit)}${viewerWildUsable ? "" : " · 0 pts"}`
                       : "Wild · Hidden"}
+                    {!wildPublic && playing && (
+                      <em className="rt-wild-count" aria-label={`Seen by ${wildKnowledge.length} of ${players.length}`}>
+                        👁 {wildKnowledge.length}/{players.length}
+                      </em>
+                    )}
                   </span>
                 </div>
               </div>
@@ -1264,7 +1419,13 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
             </div>
 
             {isMyTurn && round.pendingAction === "draw" && (
-              <div className="rt-banner" key={`banner-${round.turnNumber}`}>Your turn!</div>
+              <div className="rt-banner" key={`banner-${round.turnNumber}`}>Your turn</div>
+            )}
+
+            {wildAnnounce && (
+              <div className="rt-wild-announce" key={wildAnnounce.id} role="status">
+                🃏 Everyone has seen the Wild Joker — it's open to all now
+              </div>
             )}
           </div>
         </section>
@@ -1307,8 +1468,14 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
       <section className={`rt-dock ${isMyTurn ? "is-active" : ""}`}>
         <div className="rt-dock-head">
           <div className="rt-me" ref={bottomSeatRef}>
-            <span className="rt-me-avatar">{meta[bottomPlayer?.name]?.avatar ?? "🙂"}</span>
-            <div>
+            <span className="rt-me-avatar">
+              {meta[bottomPlayer?.name]?.avatar ?? "🙂"}
+              {bottomPlayer && wildKnowledge.includes(bottomPlayer.id) && (
+                <b className="rt-wild-seen" title="You have seen the Wild Joker" aria-label="Seen the Wild Joker">👁</b>
+              )}
+            </span>
+            <div className="rt-me-text">
+              <ChatBubble message={bottomPlayer ? bubbles[bottomPlayer.name] : null} />
               <strong>{bottomPlayer?.name}{(isOnlineGame ? Boolean(viewer) : !multiHuman) ? " (You)" : ""}</strong>
               <small key={phaseText} className="rt-phase">{phaseText}</small>
             </div>
@@ -1322,6 +1489,8 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
               <span className="rt-chip rt-chip-points">{analysis.penalty} pts</span>
             </div>
           )}
+
+          {isOnlineGame && <TableChat messages={chatMessages} myName={online.seatName} onSend={sendChat} />}
 
           <button type="button" className="rt-icon-btn rt-score-toggle" onClick={() => setShowScores((value) => !value)}>
             <Trophy size={17} /> <span>Scores</span>
@@ -1343,6 +1512,46 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
           </div>
         )}
 
+        {activeSuggestion && (
+          <div className="rt-suggest-panel rt-pop-in" role="status">
+            <Lightbulb size={16} className="rt-suggest-icon" />
+            {activeSuggestion.type === "draw" ? (
+              <p className="rt-suggest-draw">
+                <strong>{activeSuggestion.source === "discard" ? "Pick the open card" : "Draw from the closed deck"}</strong>
+                <span>{activeSuggestion.reason}</span>
+              </p>
+            ) : (
+              <div className="rt-suggest-options">
+                {activeSuggestion.options.map((option, index) => (
+                  <button
+                    key={option.card.id}
+                    type="button"
+                    className={`rt-suggest-option ${index === 0 ? "is-best" : ""} ${selectedId === option.card.id ? "is-picked" : ""}`}
+                    onClick={() => setSelectedIds([option.card.id])}
+                  >
+                    <PlayingCard card={option.card} size="xs" />
+                    <span>
+                      <strong>
+                        {index === 0
+                          ? option.points === 0
+                            ? `Declare with ${getCardLabel(option.card)}!`
+                            : `Discard ${getCardLabel(option.card)}`
+                          : `Or ${getCardLabel(option.card)}`}
+                      </strong>
+                      <small>
+                        Hand {option.points} pts · {option.outs} useful draws · {option.reason}
+                      </small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <button type="button" className="rt-suggest-close" onClick={() => setSuggestion(null)} aria-label="Close suggestion">
+              <X size={15} />
+            </button>
+          </div>
+        )}
+
         <div className="rt-hand-scroll">
           {bottomPlayer && (
             <PlayerHand
@@ -1351,6 +1560,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
               selectedIds={new Set(selectedIds)}
               hiddenIds={hiddenIds}
               highlightId={isMyTurn ? round.drawnCardId : null}
+              suggestedIds={suggestedIds}
               wildRank={viewerWild}
               wildUsable={viewerWildUsable}
               dealing={dealing}
@@ -1359,6 +1569,8 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
               containerRef={handRef}
               onCardClick={toggleCard}
               onMoveCard={handleMoveCard}
+              onDiscardDrop={handleDiscardDrop}
+              onDragChange={setDragHint}
             />
           )}
         </div>
@@ -1375,6 +1587,15 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
               <button type="button" className="rt-btn rt-btn-soft" onClick={handleGroupSelected} disabled={busy || selectedIds.length < 2}>
                 <Group size={16} /> <span>Group{selectedIds.length > 1 ? ` (${selectedIds.length})` : ""}</span>
               </button>
+              <button
+                type="button"
+                className={`rt-btn rt-btn-soft rt-suggest-btn ${activeSuggestion ? "is-on" : ""}`}
+                onClick={handleSuggest}
+                disabled={!canSuggest || thinking}
+                title="Suggest the best card to draw or discard"
+              >
+                <Lightbulb size={16} /> <span>{thinking ? "Thinking…" : "Suggest"}</span>
+              </button>
             </div>
 
             <div className="rt-actions-group">
@@ -1383,7 +1604,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                   <Flag size={16} /> <span>Drop · {dropType === "first" ? 20 : 40}</span>
                 </button>
               )}
-              <button type="button" className="rt-btn rt-btn-danger" onClick={handleDiscard} disabled={!canDiscard}>
+              <button type="button" className="rt-btn rt-btn-danger" onClick={() => handleDiscard()} disabled={!canDiscard}>
                 <Trash2 size={16} /> <span>Discard</span>
               </button>
               <button type="button" className="rt-btn rt-btn-gold" onClick={openDeclare} disabled={!canDeclare}>
@@ -1526,6 +1747,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
           onNext={handleNextRound}
           onPlayAgain={handlePlayAgain}
           onExit={handleLeaveTable}
+          autoNextAt={roundEnd.autoNextAt}
         />
       )}
 

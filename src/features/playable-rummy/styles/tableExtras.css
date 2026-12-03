@@ -1,0 +1,587 @@
+/* GameScore Rummy — drag and drop, suggestions, Wild Joker indicators,
+   table chat and the next-round countdown. Loaded after rummyTable.css. */
+
+/* ---------- drag and drop ---------- */
+
+.rt-hand-slot {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.rt-hand-slot.is-dragged {
+  position: relative;
+  z-index: 60;
+  pointer-events: none;
+  transition: none;
+  cursor: grabbing;
+}
+
+.rt-hand-slot.is-dragged .rt-card {
+  transform: translateY(-6px) rotate(-4deg) scale(1.08);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.55);
+}
+
+.rt-hand.is-dragging .rt-hand-slot:hover .rt-card:not(.is-selected) {
+  transform: none;
+}
+
+.rt-pile.rt-discard.is-drop-ready .rt-stack {
+  outline: 2px dashed var(--gold-light);
+  outline-offset: 6px;
+  border-radius: calc(var(--card-w) * 0.12);
+  animation: rt-pile-glow 1s ease-in-out infinite;
+}
+
+.rt-pile.rt-discard.is-drop-hover .rt-stack {
+  outline: 3px solid var(--good);
+  transform: scale(1.1);
+}
+
+.rt-pile.rt-discard.is-drop-ready .rt-pile-label::after {
+  content: " · drop to discard";
+  color: var(--good);
+}
+
+/* ---------- suggestions ---------- */
+
+.rt-suggest-btn.is-on {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  background: rgba(214, 173, 85, 0.18);
+}
+
+.rt-pile.is-suggested .rt-stack {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 5px;
+  border-radius: calc(var(--card-w) * 0.12);
+  animation: rt-suggest-pulse 1.1s ease-in-out infinite;
+}
+
+.rt-hand-slot.is-suggested .rt-card {
+  outline: 3px solid var(--gold-light);
+  outline-offset: -1px;
+  animation: rt-suggest-pulse 1.1s ease-in-out infinite;
+}
+
+.rt-hand-slot.is-suggested-alt .rt-card {
+  outline: 2px dashed rgba(244, 223, 155, 0.75);
+  animation: none;
+}
+
+.rt-suggest-tag {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 8;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  color: #2b1d05;
+  background: var(--gold-light);
+  pointer-events: none;
+}
+
+.rt-hand-slot.is-suggested-alt .rt-suggest-tag {
+  color: var(--gold-light);
+  background: rgba(2, 20, 15, 0.9);
+  border: 1px solid var(--gold);
+}
+
+.rt-suggest-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 34px 6px 10px;
+  border-radius: 12px;
+  background: rgba(214, 173, 85, 0.1);
+  border: 1px solid rgba(214, 173, 85, 0.45);
+}
+
+.rt-suggest-icon {
+  flex: none;
+  color: var(--gold-light);
+}
+
+.rt-suggest-draw {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 12.5px;
+}
+
+.rt-suggest-draw span {
+  color: var(--muted);
+}
+
+.rt-suggest-options {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.rt-suggest-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 4px 10px 4px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(2, 20, 15, 0.6);
+  cursor: pointer;
+  text-align: left;
+}
+
+.rt-suggest-option.is-best {
+  border-color: var(--gold);
+}
+
+.rt-suggest-option.is-picked {
+  background: rgba(214, 173, 85, 0.2);
+}
+
+.rt-suggest-option > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.rt-suggest-option strong {
+  font-size: 12px;
+}
+
+.rt-suggest-option small {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rt-suggest-close {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+@keyframes rt-suggest-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 223, 155, 0.7); }
+  50% { box-shadow: 0 0 0 6px rgba(244, 223, 155, 0); }
+}
+
+/* ---------- wild joker: who has seen it ---------- */
+
+.rt-wild-seen {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 10px;
+  font-style: normal;
+  background: #2e1065;
+  border: 1px solid var(--purple);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.7);
+  animation: rt-pop 0.4s both;
+}
+
+.rt-me-avatar {
+  position: relative;
+}
+
+.rt-seat.is-wild-flash .rt-seat-avatar {
+  animation: rt-wild-flash 0.9s ease-in-out 3;
+}
+
+.rt-seat.is-wild-flash .rt-seat-avatar::after {
+  content: "✨";
+  position: absolute;
+  top: -18px;
+  right: -12px;
+  font-size: 16px;
+  animation: rt-sparkle 2.6s ease-out forwards;
+}
+
+.rt-wild-count {
+  margin-left: 6px;
+  font-style: normal;
+  color: #c4b5fd;
+}
+
+.rt-pile.rt-wild.is-public-reveal .rt-stack {
+  animation: rt-public-flip 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rt-wild-announce {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  translate: -50% 0;
+  max-width: 90%;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: #ede9fe;
+  background: rgba(46, 16, 101, 0.92);
+  border: 1px solid var(--purple);
+  box-shadow: 0 0 18px rgba(167, 139, 250, 0.6);
+  z-index: 7;
+  pointer-events: none;
+  animation: rt-announce 3.6s ease forwards;
+}
+
+@keyframes rt-wild-flash {
+  0%, 100% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }
+  50% { box-shadow: 0 0 0 4px var(--purple), 0 0 26px rgba(167, 139, 250, 0.95); }
+}
+
+@keyframes rt-sparkle {
+  0% { opacity: 0; transform: scale(0.3) rotate(-30deg); }
+  20% { opacity: 1; transform: scale(1.2) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.8); }
+}
+
+@keyframes rt-public-flip {
+  0% { transform: rotateY(90deg) scale(0.8); }
+  60% { transform: rotateY(0deg) scale(1.15); }
+  100% { transform: none; }
+}
+
+@keyframes rt-announce {
+  0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+  10%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+/* ---------- chat and reactions ---------- */
+
+.rt-seat-info,
+.rt-me-text {
+  position: relative;
+}
+
+.rt-bubble {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 12;
+  width: max-content;
+  max-width: 160px;
+  padding: 4px 9px;
+  border-radius: 12px 12px 12px 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #1c1917;
+  background: var(--ivory);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  animation: rt-bubble 4.5s ease forwards;
+}
+
+.rt-bubble.is-emoji {
+  padding: 0;
+  font-size: 28px;
+  background: none;
+  box-shadow: none;
+  animation: rt-emoji-pop 4.5s ease forwards;
+}
+
+/* Seats on the right of the table open their bubble towards the centre. */
+.rt-seat.is-right .rt-bubble {
+  left: auto;
+  right: calc(100% + 6px);
+  border-radius: 12px 12px 3px 12px;
+}
+
+/* Your own bubble floats above your name in the dock. */
+.rt-me-text .rt-bubble {
+  left: 0;
+  top: auto;
+  bottom: calc(100% + 4px);
+  translate: 0 0;
+}
+
+@keyframes rt-bubble {
+  0% { opacity: 0; transform: scale(0.6); }
+  8%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+@keyframes rt-emoji-pop {
+  0% { opacity: 0; transform: scale(0.3) translateY(8px); }
+  10% { opacity: 1; transform: scale(1.4); }
+  18% { transform: scale(1); }
+  30% { transform: scale(1.1) rotate(-8deg); }
+  40% { transform: scale(1) rotate(6deg); }
+  50%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
+.rt-chat-toggle {
+  position: relative;
+}
+
+.rt-chat-toggle.is-on {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+.rt-chat-unread {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 10px;
+  color: #fff;
+  background: var(--bad);
+  animation: rt-pop 0.3s both;
+}
+
+.rt-chat-panel {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  z-index: 70;
+  width: min(320px, calc(100cqw - 24px));
+  max-height: min(380px, 70cqh);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(3, 30, 22, 0.97);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.rt-chat-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--gold-light);
+  font-size: 13px;
+}
+
+.rt-chat-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+.rt-chat-reactions {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.rt-chat-reactions button {
+  padding: 4px 0;
+  border: 0;
+  border-radius: 8px;
+  font-size: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.rt-chat-reactions button:hover {
+  transform: scale(1.18);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.rt-chat-phrases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rt-chat-phrases button {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+
+.rt-chat-list {
+  flex: 1 1 auto;
+  min-height: 48px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.rt-chat-list p {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.rt-chat-list b {
+  flex: none;
+  color: var(--gold-light);
+}
+
+.rt-chat-list .is-mine b {
+  color: var(--good);
+}
+
+.rt-chat-list span {
+  overflow-wrap: anywhere;
+}
+
+.rt-chat-list span.is-emoji {
+  font-size: 18px;
+}
+
+.rt-chat-empty {
+  color: var(--muted);
+}
+
+.rt-chat-error {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--bad);
+}
+
+.rt-chat-form {
+  display: flex;
+  gap: 6px;
+}
+
+.rt-chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font: inherit;
+  font-size: 13px;
+  color: var(--ivory);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.rt-chat-form button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  border: 0;
+  border-radius: 10px;
+  color: #2b1d05;
+  background: var(--gold);
+  cursor: pointer;
+}
+
+.rt-chat-form button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- next round countdown ---------- */
+
+.rt-next-countdown {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.rt-next-note {
+  position: relative;
+  margin: 10px 0 0;
+  padding-bottom: 6px;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.rt-next-note i {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--gold);
+  transform-origin: left;
+  animation: rt-countdown linear forwards;
+}
+
+@keyframes rt-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* Short screens: the suggestion takes the full width above the hand, and the
+   chat button keeps only its icon. */
+@container rt (max-height: 520px) {
+  .rt-suggest-panel {
+    grid-area: transfer;
+    padding-block: 3px;
+  }
+
+  .rt-suggest-option small {
+    display: none;
+  }
+
+  .rt-chat-toggle span:not(.rt-chat-unread) {
+    display: none;
+  }
+
+  .rt-chat-panel {
+    max-height: 80cqh;
+  }
+}
+
+@container rt (max-width: 600px) {
+  .rt-bubble {
+    max-width: 110px;
+    font-size: 10.5px;
+  }
+
+  .rt-suggest-option small {
+    white-space: normal;
+  }
+}

@@ -61,3 +61,12 @@ export function compareCards(a, b) {
   if (suit !== 0) return suit;
   return RANK_ORDER[a.rank] - RANK_ORDER[b.rank];
 }
+
+// Seconds the round result stays up before the next round deals itself.
+export const NEXT_ROUND_SECONDS = 5;
+
+// Chat in online games: one-tap reactions and quick phrases. The server only
+// accepts reactions from this list.
+export const CHAT_REACTIONS = ["👍", "😂", "😮", "😡", "😭", "🔥", "👏", "🎉", "🙏", "😎", "🤔", "❤️"];
+export const CHAT_PHRASES = ["Good luck!", "Well played!", "Hurry up! ⏳", "Nice move!", "Oops!", "So close!", "GG"];
+export const CHAT_MAX_LENGTH = 80;

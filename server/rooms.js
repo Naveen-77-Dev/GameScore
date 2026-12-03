@@ -13,12 +13,16 @@
 //   room:addBot  {}   room:removeBot {}     host only, before the game starts
 //   room:start   {}                         host only
 //   game:action  { type, cardId?, groups? } drawClosed | drawDiscard | discard | declare | drop
-//   game:next    { roundId }                start the next round
+//   game:next    { roundId }                start the next round now (it also starts
+//                                           by itself after a countdown: nextRoundAt)
 //   game:again   {}                         new match after a match ends
+//   chat:send    { text } | { emoji }       table chat / reaction (emoji from CHAT_REACTIONS)
 //
 // Server -> client:
 //   room:update  public room info (seats, host, settings, status)
 //   game:state   this player's private view of the game
+//   chat:message { code, message }          message = { id, name, text, emoji, at }
+//   chat:history { code, messages }         recent messages, sent on joining
 
 import { randomInt } from "node:crypto";
 import {
@@ -30,11 +34,20 @@ import {
   viewFor,
 } from "./game.js";
 import { coinsEnabled, verifyPlayer, getBalance, chargeEntryFees, payPrize } from "./accounts.js";
+import {
+  CHAT_REACTIONS,
+  CHAT_MAX_LENGTH,
+  NEXT_ROUND_SECONDS,
+} from "../src/features/playable-rummy/util/gameConstants.js";
 
 const TURN_MS = Number(process.env.TURN_SECONDS || 60) * 1000;
 const OFFLINE_TURN_MS = Number(process.env.OFFLINE_TURN_SECONDS || 20) * 1000;
 const BOT_DRAW_MS = 1300;
 const BOT_DISCARD_MS = 1200;
+// The result appears on screens ~0.7s after the last card lands; then a 5s countdown.
+const NEXT_ROUND_MS = NEXT_ROUND_SECONDS * 1000 + 1500;
+const CHAT_GAP_MS = 600;
+const CHAT_HISTORY = 30;
 const ROOM_IDLE_MS = 15 * 60 * 1000;
 const WAITING_SEAT_TIMEOUT_MS = 2 * 60 * 1000;
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -117,6 +130,7 @@ export function createRoomServer(io) {
       lastAction: action,
       standing: getStanding(round),
       turnDeadline: room.turnDeadline,
+      nextRoundAt: round.status === "completed" && room.nextRoundFor === round.id ? room.nextRoundAt : null,
       serverTime: Date.now(),
       room: publicRoom(room),
     };
@@ -148,6 +162,19 @@ export function createRoomServer(io) {
     room.timer = null;
 
     const round = room.round;
+
+    // A finished round (match not over) deals the next one by itself after a countdown.
+    if (room.status === "playing" && round?.status === "completed") {
+      room.turnDeadline = null;
+      if (getStanding(round)?.matchOver) return;
+      if (room.nextRoundFor !== round.id) {
+        room.nextRoundFor = round.id;
+        room.nextRoundAt = Date.now() + NEXT_ROUND_MS;
+      }
+      room.timer = setTimeout(() => startNextRound(room, round.id), Math.max(0, room.nextRoundAt - Date.now()));
+      return;
+    }
+
     if (room.status !== "playing" || !round || round.status !== "playing") {
       room.turnDeadline = null;
       return;
@@ -184,6 +211,19 @@ export function createRoomServer(io) {
     touch(room);
     schedule(room);
     settlePrize(room);
+    emitGame(room);
+  };
+
+  // Deal the next round, once, for the round that just finished.
+  const startNextRound = (room, roundId) => {
+    const round = room.round;
+    if (!rooms.has(room.code) || !round || round.status !== "completed" || round.id !== roundId) return;
+    if (getStanding(round)?.matchOver) return;
+    room.round = buildNextRound(round, room.seats.map((seat) => seat.name));
+    room.lastAction = { type: "start" };
+    room.seq += 1;
+    touch(room);
+    schedule(room);
     emitGame(room);
   };
 
@@ -344,6 +384,7 @@ export function createRoomServer(io) {
     }
     socket.data.token = token;
     attach(socket, room, seat);
+    socket.emit("chat:history", { code: room.code, messages: room.chat ?? [] });
     emitRoom(room);
     if (room.status === "playing") {
       schedule(room);
@@ -490,12 +531,24 @@ export function createRoomServer(io) {
       if (!round || round.status !== "completed") return { ok: true };
       if (data.roundId && data.roundId !== round.id) return { ok: true };
       if (getStanding(round)?.matchOver) throw new Error("The match is over. Start a new match instead.");
-      room.round = buildNextRound(round, room.seats.map((seat) => seat.name));
-      room.lastAction = { type: "start" };
-      room.seq += 1;
+      startNextRound(room, round.id);
+    });
+
+    // Chat and emoji reactions, shown beside the sender's name at the table.
+    handle("chat:send", (data) => {
+      const { room, seat } = requireRoom(socket);
+      const now = Date.now();
+      if (now - (seat.lastChat ?? 0) < CHAT_GAP_MS) throw new Error("Slow down a little.");
+      const emoji = CHAT_REACTIONS.includes(data.emoji) ? data.emoji : null;
+      const text = emoji
+        ? null
+        : String(data.text ?? "").replace(/\s+/g, " ").trim().slice(0, CHAT_MAX_LENGTH);
+      if (!emoji && !text) throw new Error("Type a message first.");
+      seat.lastChat = now;
+      const message = { id: `${now.toString(36)}-${randomInt(1e9).toString(36)}`, name: seat.name, text, emoji, at: now };
+      room.chat = [...(room.chat ?? []), message].slice(-CHAT_HISTORY);
       touch(room);
-      schedule(room);
-      emitGame(room);
+      io.to(room.code).emit("chat:message", { code: room.code, message });
     });
 
     handle("game:again", async () => {

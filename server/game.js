@@ -111,10 +111,15 @@ export function applyAction(round, playerId, { type, cardId, groups }) {
 // who are disconnected or run out of time).
 export function decideAutoMove(round, playerId, { simple = false } = {}) {
   if (simple) {
-    // Timed-out human: pick the open card (or closed if not allowed), then discard
-    // their least useful card, never the open card just picked.
+    // Timed-out or offline human: played like a computer player (never a
+    // voluntary drop), throwing away cards with no neighbours first and never
+    // the open card just picked.
     const move = decideTimeoutMove(round, playerId);
-    return move?.type === "declineTransfer" ? null : move;
+    if (!move || move.type === "declineTransfer") return null;
+    if (move.type === "declare") {
+      return { ...move, groups: (move.groups ?? []).map((group) => group.map((card) => card.id)) };
+    }
+    return move;
   }
 
   if (round.pendingAction === "draw") {

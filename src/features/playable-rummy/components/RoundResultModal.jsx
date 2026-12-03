@@ -1,7 +1,35 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Trophy, RefreshCw, LogOut, Crown, Skull, Coins } from "lucide-react";
 import PlayingCard from "./PlayingCard";
 import { getRoundTags } from "../engine/roundTags";
+import { NEXT_ROUND_SECONDS } from "../util/gameConstants";
+
+// Seconds until `deadline`, ticking; calls onZero once when it runs out.
+function useCountdown(deadline, onZero) {
+  const [now, setNow] = useState(() => Date.now());
+  const firedRef = useRef(false);
+  const onZeroRef = useRef(onZero);
+  onZeroRef.current = onZero;
+
+  useEffect(() => {
+    firedRef.current = false;
+    if (!deadline) return undefined;
+    const tick = () => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= deadline && !firedRef.current) {
+        firedRef.current = true;
+        onZeroRef.current?.();
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 250);
+    return () => clearInterval(timer);
+  }, [deadline]);
+
+  if (!deadline) return null;
+  return Math.max(0, Math.min(NEXT_ROUND_SECONDS, Math.ceil((deadline - now) / 1000)));
+}
 
 const CONFETTI_COLORS = ["#f4df9b", "#d6ad55", "#34d399", "#f87171", "#60a5fa", "#fffdf5"];
 
@@ -49,7 +77,9 @@ export default function RoundResultModal({
   onNext,
   onPlayAgain,
   onExit,
+  autoNextAt = null,
 }) {
+  const secondsLeft = useCountdown(standing.matchOver ? null : autoNextAt, onNext);
   const winner = round.players.find((player) => player.id === round.winnerId);
   const invalidBy = round.declaration?.invalid
     ? round.players.find((player) => player.id === round.declaration.playerId)
@@ -179,6 +209,12 @@ export default function RoundResultModal({
         </div>
 
         {error && <p className="rt-result-error">{error}</p>}
+        {secondsLeft !== null && !error && (
+          <p className="rt-next-note">
+            Next round starts automatically in <strong>{secondsLeft}</strong> second{secondsLeft === 1 ? "" : "s"}
+            <i style={{ animationDuration: `${NEXT_ROUND_SECONDS}s` }} />
+          </p>
+        )}
 
         <div className="rt-result-actions">
           {standing.matchOver ? (
@@ -186,8 +222,13 @@ export default function RoundResultModal({
               <RefreshCw size={17} /> Play Again
             </button>
           ) : (
-            <button type="button" className="rt-btn rt-btn-gold" onClick={onNext}>
+            <button type="button" className="rt-btn rt-btn-gold rt-next-btn" onClick={onNext}>
               <RefreshCw size={17} /> Next Round
+              {secondsLeft !== null && (
+                <span className="rt-next-countdown" aria-label={`Starts automatically in ${secondsLeft} seconds`}>
+                  {secondsLeft}s
+                </span>
+              )}
             </button>
           )}
           <button type="button" className="rt-btn rt-btn-ghost" onClick={onExit}>

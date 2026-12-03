@@ -56,7 +56,10 @@ let state = {
   room: null,
   game: null,
   error: null,
+  chat: [],
 };
+
+const CHAT_KEEP = 50;
 const listeners = new Set();
 
 function setState(patch) {
@@ -108,6 +111,13 @@ export function getSocket() {
   );
   socket.on("room:update", (room) => setState({ room }));
   socket.on("game:state", (game) => setState({ game, room: game.room ?? state.room }));
+  socket.on("chat:history", ({ code, messages } = {}) => {
+    if (code === state.code && Array.isArray(messages)) setState({ chat: messages.slice(-CHAT_KEEP) });
+  });
+  socket.on("chat:message", ({ code, message } = {}) => {
+    if (code !== state.code || !message || state.chat.some((item) => item.id === message.id)) return;
+    setState({ chat: [...state.chat, message].slice(-CHAT_KEEP) });
+  });
 
   return socket;
 }
@@ -134,7 +144,7 @@ function request(event, data = {}, timeoutMs = 10000) {
 function rememberRoom(reply) {
   if (reply?.ok) {
     writeStorage(ROOM_KEY, reply.code);
-    setState({ code: reply.code, seatName: reply.seatName, room: reply.room, error: null, game: null });
+    setState({ code: reply.code, seatName: reply.seatName, room: reply.room, error: null, game: null, chat: [] });
   }
   return reply;
 }
@@ -166,7 +176,7 @@ export async function rejoinRoom(code) {
 export async function leaveRoom() {
   const reply = await request("room:leave", {}, 4000);
   writeStorage(ROOM_KEY, null);
-  setState({ code: null, seatName: null, room: null, game: null, error: null });
+  setState({ code: null, seatName: null, room: null, game: null, error: null, chat: [] });
   return reply;
 }
 
@@ -176,6 +186,7 @@ export const startOnlineGame = () => request("room:start");
 export const sendAction = (action) => request("game:action", action);
 export const requestNextRound = (roundId) => request("game:next", { roundId });
 export const requestNewMatch = () => request("game:again");
+export const sendChat = ({ text, emoji }) => request("chat:send", { text, emoji }, 6000);
 
 export function getRoomUrl(code) {
   return `${window.location.origin}${window.location.pathname}?room=${code}`;
