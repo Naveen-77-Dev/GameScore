@@ -16,7 +16,7 @@
   padding: 22px 26px 26px;
   border-radius: var(--gs-radius-xl);
   background:
-    radial-gradient(circle at 50% 0%, rgba(16, 122, 82, 0.35), transparent 55%),
+    radial-gradient(circle at 50% 0%, rgba(109, 76, 255, 0.35), transparent 55%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)),
     var(--gs-surface);
   border: 1px solid var(--gs-line);
@@ -39,9 +39,9 @@
   height: 66px;
   margin: 0 auto 12px;
   border-radius: 20px;
-  color: #2b1d05;
+  color: #2a0d14;
   background: var(--gs-gold-grad);
-  box-shadow: 0 0 0 7px rgba(226, 182, 90, 0.1), var(--gs-glow-gold);
+  box-shadow: 0 0 0 7px rgba(255, 165, 82, 0.1), var(--gs-glow-gold);
 }
 
 .rummy-profile-heading h1 {
@@ -90,7 +90,7 @@
 }
 
 .rummy-auth-tabs button.active {
-  color: #2b1d05;
+  color: #2a0d14;
   background: var(--gs-gold-grad);
   box-shadow: var(--gs-glow-gold);
 }
@@ -128,7 +128,7 @@
 
 .rummy-auth-field > div:focus-within {
   border-color: var(--gs-gold);
-  box-shadow: 0 0 0 3px rgba(226, 182, 90, 0.18);
+  box-shadow: 0 0 0 3px rgba(255, 165, 82, 0.18);
 }
 
 .rummy-auth-field > div > svg {
@@ -226,7 +226,7 @@
   border-radius: var(--gs-radius);
   font-size: 13.5px;
   color: var(--gs-text-2);
-  background: rgba(226, 182, 90, 0.08);
+  background: rgba(255, 165, 82, 0.08);
   border: 1px solid var(--gs-line);
 }
 
@@ -345,7 +345,7 @@
 }
 
 .rummy-avatar-option.selected {
-  background: rgba(226, 182, 90, 0.16);
+  background: rgba(255, 165, 82, 0.16);
   border-color: var(--gs-gold);
   box-shadow: 0 0 0 1px var(--gs-gold), var(--gs-glow-gold);
 }
@@ -372,9 +372,9 @@
   height: 84px;
   border-radius: 50%;
   font-size: 42px;
-  background: radial-gradient(circle at 35% 30%, #1f5c45, #062b1f);
+  background: radial-gradient(circle at 35% 30%, #3b2f8f, #17124a);
   border: 3px solid var(--gs-gold);
-  box-shadow: 0 0 0 7px rgba(226, 182, 90, 0.1);
+  box-shadow: 0 0 0 7px rgba(255, 165, 82, 0.1);
 }
 
 .rummy-account-head h1 {
@@ -466,7 +466,7 @@
   gap: 10px;
   padding: 14px;
   border-radius: var(--gs-radius-lg);
-  background: rgba(226, 182, 90, 0.06);
+  background: rgba(255, 165, 82, 0.06);
   border: 1px solid var(--gs-line);
 }
 
@@ -495,7 +495,7 @@
   font-size: 14px;
   color: var(--gs-text-2);
   background:
-    radial-gradient(circle at 0% 50%, rgba(226, 182, 90, 0.18), transparent 60%),
+    radial-gradient(circle at 0% 50%, rgba(255, 165, 82, 0.18), transparent 60%),
     var(--gs-surface-2);
   border: 1px solid var(--gs-line-strong);
 }

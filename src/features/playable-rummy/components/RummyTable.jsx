@@ -33,6 +33,7 @@ import {
   discardCard,
   acceptSpecialTransfer,
   declineSpecialTransfer,
+  getDiscardPickBlock,
 } from "../engine/turnManager";
 import { canDropGame, getDropType } from "../engine/dropManager";
 import { getJokerInformationForPlayer } from "../engine/jokerManager";
@@ -458,6 +459,9 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
 
   const canDrawClosed = isMyTurn && !busy && canDrawFromClosedDeck(round, viewer.id);
   const canDrawDiscard = isMyTurn && !busy && canDrawFromDiscardPile(round, viewer.id);
+  // Why the open card is off limits right now (a Joker thrown away by a player).
+  const discardBlock =
+    isMyTurn && round.pendingAction === "draw" ? getDiscardPickBlock(round, viewer.id) : null;
   const inDiscardPhase = isMyTurn && round.pendingAction === "discard";
   const canDiscard = inDiscardPhase && !busy && Boolean(selectedId);
   const canDeclare = canDiscard;
@@ -1231,6 +1235,7 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
   else if (viewer.dropped) phaseText = "You dropped this round — tap Hands to see everyone's cards.";
   else if (!isMyTurn) phaseText = currentIsBot ? `${current?.name} is thinking…` : `${current?.name}'s turn`;
   else if (awaitingTransfer) phaseText = `${nameOf(offer?.fromPlayerId)} passed you a card. Accept or decline it.`;
+  else if (round.pendingAction === "draw" && discardBlock) phaseText = discardBlock;
   else if (round.pendingAction === "draw") phaseText = "Your turn — draw from the closed deck or the open pile.";
   else if (selectedIds.length > 1) phaseText = `${selectedIds.length} cards selected — Group them, or keep just one selected to discard.`;
   else if (!selectedId) phaseText = "Tap one card to discard it, or use it as your finish card to declare.";
@@ -1354,7 +1359,8 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                   ].join(" ")}
                   onClick={() => handleDraw("discard")}
                   disabled={!canDrawDiscard}
-                  aria-label={`Open pile, top card ${getCardLabel(topDiscard)}. Pick it up.`}
+                  aria-label={`Open pile, top card ${getCardLabel(topDiscard)}. ${discardBlock ?? "Pick it up."}`}
+                  title={discardBlock ?? undefined}
                 >
                   <div className="rt-stack">
                     {topDiscards.length === 0 && <div className="rt-card rt-card-md rt-card-empty" />}
@@ -1368,7 +1374,9 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
                       />
                     ))}
                   </div>
-                  <span className="rt-pile-label">Open · {round.discardPile.length}</span>
+                  <span className="rt-pile-label">
+                    {discardBlock ? "Joker · can't pick" : `Open · ${round.discardPile.length}`}
+                  </span>
                 </button>
 
                 <div

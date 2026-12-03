@@ -163,6 +163,38 @@ export function canDrawFromClosedDeck(round, playerId) {
   );
 }
 
+// Who threw each open-pile card away: { [cardId]: { playerId, knewWild } }.
+// A card with no entry is the one turned face up when the cards were dealt.
+function getDiscardInfo(round, cardId) {
+  return round.discardedBy?.[cardId] ?? null;
+}
+
+// Why the open card can't be picked up by this player (null when it can).
+// Jokers thrown away by a player stay on the pile:
+//  - a printed Joker can only be picked up if it is the card turned face up
+//    at the deal; one discarded by a player can't be taken;
+//  - a Wild-rank card discarded by a player who knew the Wild Joker can't be
+//    taken by a player who also knows it (to anyone else it is an ordinary card).
+export function getDiscardPickBlock(round, playerId) {
+  const topCard = round?.discardPile?.at(-1);
+  if (!topCard) return null;
+  const info = getDiscardInfo(round, topCard.id);
+
+  if (topCard.type === "printed-joker" && info) {
+    return "A Joker thrown away by a player can't be picked up. Draw from the closed deck.";
+  }
+
+  if (
+    isWildRankCard(topCard, round) &&
+    info?.knewWild &&
+    playerKnowsWildJoker(round, playerId)
+  ) {
+    return "That's a Wild Joker thrown away by a player who knew it. Draw from the closed deck.";
+  }
+
+  return null;
+}
+
 export function canDrawFromDiscardPile(round, playerId) {
   if (!round || round.status !== "playing") return false;
 
@@ -173,23 +205,12 @@ export function canDrawFromDiscardPile(round, playerId) {
     player?.id !== playerId ||
     player.dropped ||
     round.pendingAction !== "draw" ||
-    !topCard ||
-    topCard.type === "printed-joker"
+    !topCard
   ) {
     return false;
   }
 
-  // A player who knows the Wild Joker cannot pick up
-  // a Wild-rank discard from another player who also knows it.
-  if (
-    isWildRankCard(topCard, round) &&
-    playerKnowsWildJoker(round, playerId) &&
-    playerKnowsWildJoker(round, round.lastDiscarderId)
-  ) {
-    return false;
-  }
-
-  return true;
+  return getDiscardPickBlock(round, playerId) === null;
 }
 
 export function canDiscardCard(round, playerId, cardId) {
@@ -285,7 +306,8 @@ export function drawFromDiscardPile(round, playerId) {
 
   if (!canDrawFromDiscardPile(round, playerId)) {
     throw new Error(
-      "This discard card cannot be picked up by this player."
+      getDiscardPickBlock(round, playerId) ??
+        "This discard card cannot be picked up by this player."
     );
   }
 
@@ -637,6 +659,10 @@ export function discardCard(round, playerId, cardId) {
       discardedCard
     ),
     lastDiscarderId: playerId,
+    discardedBy: {
+      ...(round.discardedBy ?? {}),
+      [cardId]: { playerId, knewWild: playerKnowsWildJoker(round, playerId) }
+    },
     pendingAction: "draw",
     drawnCardId: null
   };

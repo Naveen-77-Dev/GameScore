@@ -1,5 +1,7 @@
-/* GameScore — one theme for the whole app ("Midnight Felt"):
-   deep emerald-black surfaces, card-table green, and warm gold for actions.
+/* GameScore — one theme for the whole app ("Royal Night"):
+   deep indigo surfaces with violet glows, a royal-blue card table, a sunset
+   gradient (amber → coral) for actions, and mint for success.
+   (Token names like --gs-gold are kept; "gold" now means the sunset accent.)
    Every screen (home, score tracker, Rummy menus and the table) uses these tokens. */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Outfit:wght@500;600;700;800&display=swap');
@@ -8,26 +10,26 @@
   color-scheme: dark;
 
   /* surfaces */
-  --gs-bg: #05110d;
-  --gs-bg-2: #081a14;
-  --gs-surface: rgba(13, 38, 30, 0.72);
-  --gs-surface-solid: #0c241c;
+  --gs-bg: #0a0820;
+  --gs-bg-2: #15103a;
+  --gs-surface: rgba(28, 22, 68, 0.72);
+  --gs-surface-solid: #1a1442;
   --gs-surface-2: rgba(255, 255, 255, 0.045);
   --gs-surface-3: rgba(255, 255, 255, 0.08);
-  --gs-felt: #0f7a52;
-  --gs-felt-deep: #064e3b;
+  --gs-felt: #3245c9;
+  --gs-felt-deep: #232c95;
 
   /* text */
-  --gs-text: #f6f2e7;
-  --gs-text-2: #cfdcd5;
-  --gs-muted: #8fa89d;
-  --gs-faint: #5f776d;
+  --gs-text: #f5f3ff;
+  --gs-text-2: #d4cdf5;
+  --gs-muted: #9c94c9;
+  --gs-faint: #6c659b;
 
   /* accents */
-  --gs-gold: #e2b65a;
-  --gs-gold-soft: #f6dc95;
-  --gs-gold-deep: #a9771f;
-  --gs-gold-grad: linear-gradient(135deg, #fbe7a6 0%, #e2b65a 48%, #b9832a 100%);
+  --gs-gold: #ffa552;
+  --gs-gold-soft: #ffd29a;
+  --gs-gold-deep: #d9603b;
+  --gs-gold-grad: linear-gradient(135deg, #ffe0a3 0%, #ffa552 48%, #ff5f6d 100%);
   --gs-emerald: #34d399;
   --gs-emerald-deep: #059669;
   --gs-danger: #f87171;
@@ -36,9 +38,9 @@
   --gs-purple: #a78bfa;
 
   /* lines */
-  --gs-line: rgba(246, 220, 149, 0.16);
+  --gs-line: rgba(255, 210, 154, 0.16);
   --gs-line-soft: rgba(255, 255, 255, 0.08);
-  --gs-line-strong: rgba(246, 220, 149, 0.38);
+  --gs-line-strong: rgba(255, 210, 154, 0.38);
 
   /* shape */
   --gs-radius-sm: 10px;
@@ -47,7 +49,7 @@
   --gs-radius-xl: 28px;
   --gs-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --gs-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
-  --gs-glow-gold: 0 10px 28px rgba(226, 182, 90, 0.28);
+  --gs-glow-gold: 0 10px 28px rgba(255, 165, 82, 0.28);
 
   /* type */
   --gs-font: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -80,8 +82,9 @@ body {
   min-height: 100vh;
   color: var(--gs-text);
   background:
-    radial-gradient(1200px 600px at 15% -10%, rgba(16, 122, 82, 0.28), transparent 60%),
-    radial-gradient(900px 500px at 110% 10%, rgba(226, 182, 90, 0.10), transparent 60%),
+    radial-gradient(1200px 600px at 15% -10%, rgba(109, 76, 255, 0.32), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(255, 95, 109, 0.16), transparent 60%),
+    radial-gradient(800px 500px at 50% 110%, rgba(45, 212, 191, 0.08), transparent 60%),
     linear-gradient(180deg, var(--gs-bg-2), var(--gs-bg) 55%);
   background-attachment: fixed;
 }
@@ -116,7 +119,7 @@ h4 {
 }
 
 ::selection {
-  background: rgba(226, 182, 90, 0.35);
+  background: rgba(255, 165, 82, 0.35);
 }
 
 #root {
@@ -126,13 +129,13 @@ h4 {
 /* Thin, themed scrollbars everywhere. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(246, 220, 149, 0.25) transparent;
+  scrollbar-color: rgba(255, 210, 154, 0.25) transparent;
 }
 
 /* Native selects: keep the option list readable on dark surfaces. */
 select option {
-  color: #0c241c;
-  background: #f6f2e7;
+  color: #1a1442;
+  background: #f5f3ff;
 }
 
 @keyframes gs-rise {

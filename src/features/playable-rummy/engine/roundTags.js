@@ -5,6 +5,7 @@
 export const TAGS = {
   showMaster: { emoji: "👑", title: "Show Master", text: "Declared and won the round" },
   speedDemon: { emoji: "⚡", title: "Speed Demon", text: "Won before everyone had a single turn" },
+  impactPlayer: { emoji: "💥", title: "Impact Player", text: "Won while an opponent took 45+ points" },
   lastOneStanding: { emoji: "🏝️", title: "Last One Standing", text: "Everyone else dropped out" },
   earlyBird: { emoji: "🐦", title: "Early Bird", text: "First to get out this round" },
   escapeArtist: { emoji: "🏃", title: "Escape Artist", text: "Ran away mid-round" },
@@ -57,6 +58,10 @@ export function getRoundTags(round) {
     else {
       give(round.winnerId, "showMaster");
       if (declaration.earlyDeclaration) give(round.winnerId, "speedDemon");
+      const heavy = (round.scoreResults ?? []).some(
+        (result) => result.playerId !== round.winnerId && (result.penalty ?? 0) >= 45
+      );
+      if (heavy) give(round.winnerId, "impactPlayer");
     }
   }
 

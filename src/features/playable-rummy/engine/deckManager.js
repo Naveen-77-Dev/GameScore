@@ -88,13 +88,9 @@ export function drawFromDiscardPile(discardPile) {
     throw new Error("The discard pile is empty.");
   }
 
+  // Whether this card may be taken (e.g. a Joker thrown away by a player
+  // can't) is decided by canDrawFromDiscardPile in turnManager.js.
   const card = getTopDiscardCard(discardPile);
-
-  if (card.type === "printed-joker") {
-    throw new Error(
-      "Printed Jokers can only be drawn from the closed deck."
-    );
-  }
 
   return {
     card,

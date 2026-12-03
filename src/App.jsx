@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import "./App.css";
 import HomePage from "./components/HomePage";
+import { computeTitles } from "./tracker/playerTitles";
 import RummyHome from "./features/playable-rummy/components/RummyHome";
 import RummyTable from "./features/playable-rummy/components/RummyTable";
 import "./features/playable-rummy/styles/rummy.css";
@@ -740,68 +741,16 @@ function App() {
         )
       : [];
 
-  const titlesFor = (player) => {
-    const titles = [];
-
-    if (
-      game === "rummy" &&
-      player.shows > 0 &&
-      mostShows.some((p) => p.name === player.name)
-    ) {
-      titles.push("Show Master");
-    }
-
-    if (
-      player.roundsPlayed > 0 &&
-      mostRounds.some((p) => p.name === player.name)
-    ) {
-      titles.push("Most Rounds Played");
-    }
-
-    if (
-      game === "rummy" &&
-      player.firstRoundWins > 0 &&
-      earlyBirds.some((p) => p.name === player.name)
-    ) {
-      titles.push("Early Bird");
-    }
-
-    if (
-      game === "rummy" &&
-      rounds.length > 0 &&
-      lowestRummy.some((p) => p.name === player.name)
-    ) {
-      titles.push("Lowest Count Champion");
-    }
-
-    if (
-      game === "callbreak" &&
-      player.successfulBids > 0 &&
-      successfulBidders.some((p) => p.name === player.name)
-    ) {
-      titles.push("Most Successful Bids");
-    }
-
-    if (
-      game === "callbreak" &&
-      rounds.length > 0 &&
-      bestCallBreakRound.some((p) => p.name === player.name)
-    ) {
-      titles.push("Best Round");
-    }
-
-    if (
-      game === "callbreak" &&
-      rounds.length > 0 &&
-      callBreakExperts.some((p) => p.name === player.name)
-    ) {
-      titles.push("Call Break Expert");
-    }
-
-    return titles;
-  };
-
   const winners = isEnded ? getWinners() : [];
+
+  // Titles (Show Master, Impact Player, Hot Streak, Butt Kicked First, …) for
+  // this match. See src/tracker/playerTitles.js for every title and its rule.
+  const titleMap = computeTitles({ game, players, rounds, scores, limit, isEnded, winners });
+  const titlesFor = (player) => titleMap[player.name] ?? [];
+  const holdersOf = (...ids) =>
+    players.filter((name) => (titleMap[name] ?? []).some((title) => ids.includes(title.id)));
+  const titleOf = (name, ...ids) => (titleMap[name] ?? []).find((title) => ids.includes(title.id));
+
 
   if (currentScreen === "playing-rummy") {
     return (
@@ -1249,6 +1198,22 @@ function App() {
                   {lowestRummy[0]?.totalScore ?? 0} points
                 </span>
               </div>
+
+              <div className="insight-card">
+                <small>💥 Impact Player</small>
+                <strong>{holdersOf("impactPlayer").join(", ") || "—"}</strong>
+                <span>Won while an opponent took 45+</span>
+              </div>
+
+              <div className="insight-card">
+                <small>🔥 Longest Win Streak</small>
+                <strong>{holdersOf("hotStreak", "hatTrick").join(", ") || "—"}</strong>
+                <span>
+                  {holdersOf("hotStreak", "hatTrick").length
+                    ? titleOf(holdersOf("hotStreak", "hatTrick")[0], "hotStreak", "hatTrick").title.replace(/^.*×/, "") + " wins in a row"
+                    : "2+ wins in a row"}
+                </span>
+              </div>
             </>
           ) : (
             <>
@@ -1297,6 +1262,18 @@ function App() {
                   {callBreakExperts[0]?.totalScore ?? 0} points
                 </span>
               </div>
+
+              <div className="insight-card">
+                <small>🎯 Bullseye</small>
+                <strong>{holdersOf("bullseye").join(", ") || "—"}</strong>
+                <span>Won exactly what they bid</span>
+              </div>
+
+              <div className="insight-card">
+                <small>🔥 On a Roll</small>
+                <strong>{holdersOf("bidStreak").join(", ") || "—"}</strong>
+                <span>3+ bids made in a row</span>
+              </div>
             </>
           )}
         </div>
@@ -1319,7 +1296,9 @@ function App() {
               <div className="title-tags">
                 {titlesFor(player).length ? (
                   titlesFor(player).map((title) => (
-                    <span key={title}>{title}</span>
+                    <span key={title.id} title={title.description}>
+                      <i aria-hidden="true">{title.emoji}</i> {title.title}
+                    </span>
                   ))
                 ) : (
                   <span className="no-title">New player</span>
@@ -1382,22 +1361,6 @@ function App() {
               (player) => player.name === winner
             );
 
-            const awardIcons = {
-              "Show Master": "🏆",
-              "Most Rounds Played": "🎯",
-              "Early Bird": "⚡",
-              "Lowest Count Champion": "🥇",
-              "Call Break Expert": "♠️"
-            };
-
-            const awardDescriptions = {
-              "Show Master": "Highest number of Rummy shows",
-              "Most Rounds Played": "Played the most rounds",
-              "Early Bird": "First-round show winner",
-              "Lowest Count Champion": "Best lowest Rummy count",
-              "Call Break Expert": "Reached the target score first"
-            };
-
             const awards = playerStats
               ? titlesFor(playerStats)
               : [];
@@ -1409,15 +1372,10 @@ function App() {
                 {awards.length > 0 ? (
                   <div className="award-grid">
                     {awards.map((title) => (
-                      <div className="award-card" key={title}>
-                        <div className="award-art">
-                          {awardIcons[title] || "🏅"}
-                        </div>
-                        <strong>{title}</strong>
-                        <small>
-                          {awardDescriptions[title] ||
-                            "Special achievement"}
-                        </small>
+                      <div className="award-card" key={title.id}>
+                        <div className="award-art">{title.emoji}</div>
+                        <strong>{title.title}</strong>
+                        <small>{title.description}</small>
                       </div>
                     ))}
                   </div>
