@@ -16,6 +16,8 @@ import {
 import RummyLobby from './RummyLobby'
 import GuestProfile from './GuestProfile'
 import Tutorial from './Tutorial'
+import RulesGate, { GAME_INFO } from './RulesGate'
+import CallBreakLobby from '../../callbreak/components/CallBreakLobby'
 import RummyWalletButton from './RummyWalletButton'
 import SignInScreen from './SignInScreen'
 import ProfileScreen from './ProfileScreen'
@@ -45,31 +47,29 @@ function readInviteCode() {
   }
 }
 
-const TUTORIAL_KEY = 'gamescore_rummy_tutorial_done'
-
-function readStorage(key, fallback) {
-  try {
-    const value = localStorage.getItem(key)
-    return value ? JSON.parse(value) : fallback
-  } catch {
-    return fallback
+const GAMES = [
+  {
+    id: 'rummy',
+    suits: '♥ ♣',
+    title: 'Rummy',
+    text: '13-card Indian Rummy. Make sequences and sets, then declare.',
+    facts: ['2–6 players', 'Score limit', 'Wild Joker']
+  },
+  {
+    id: 'callbreak',
+    suits: '♠ ♦',
+    title: 'Call Break',
+    text: 'Bid your tricks, follow suit and trump with spades. 5 rounds.',
+    facts: ['4 players', 'Bids 1–8', 'Spades trump']
   }
-}
-
-function writeStorage(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // Storage may be unavailable (private mode); the game still works.
-  }
-}
+]
 
 const MODES = [
   {
     id: 'computer',
     icon: Bot,
     title: 'Play vs Computer',
-    text: 'Practise against smart computer opponents.',
+    text: 'Play against smart computer opponents.',
     tag: 'Solo'
   },
   {
@@ -92,10 +92,13 @@ export default function RummyHome({ onBack, onSelectMode }) {
   const account = useAccount()
   const profile = account.profile
   const [inviteCode] = useState(readInviteCode)
+  const [selectedGame, setSelectedGame] = useState('rummy')
   const [selectedMode, setSelectedMode] = useState(inviteCode ? 'online' : null)
-  // An invite link goes straight to the room once the player is signed in.
+  // An invite link goes straight to the room once the player is signed in
+  // (the rules check for the room's game is shown in the room).
   const [screen, setScreen] = useState(() => (inviteCode ? 'lobby' : 'modes'))
-  const [pendingConfig, setPendingConfig] = useState(null)
+  // The "Do you know the rules?" check: who is asked, and what happens after.
+  const [gate, setGate] = useState(null)
   const [afterProfile, setAfterProfile] = useState('lobby')
   const [rejoinCode, setRejoinCode] = useState(() =>
     isOnlineAvailable() && !inviteCode ? getSavedRoomCode() : null
@@ -118,9 +121,11 @@ export default function RummyHome({ onBack, onSelectMode }) {
       setRejoinCode(null)
       return
     }
+    const roomGame = reply.room?.settings?.game || 'rummy'
     if (reply.room?.status === 'playing') {
-      onSelectMode?.({ mode: 'online', online: true, roomCode: reply.code, profile })
+      onSelectMode?.({ mode: 'online', online: true, roomCode: reply.code, profile, game: roomGame })
     } else {
+      setSelectedGame(roomGame)
       setSelectedMode('online')
       setScreen('lobby')
     }
@@ -128,22 +133,36 @@ export default function RummyHome({ onBack, onSelectMode }) {
 
   const launch = (config) => {
     const fee = Number(config.entryFee) || 0
+    const game = config.game || 'rummy'
+    const isCallBreak = game === 'callbreak'
 
     if (!config.isPreview && !config.online && fee > 0) {
-      const payment = spendCoins(fee, 'match_entry', 'Rummy match entry fee')
+      const payment = spendCoins(fee, 'match_entry', `${GAME_INFO[game].name} match entry fee`)
       if (!payment.success) return payment
     }
 
-    const matchId = `M-${Date.now().toString(36)}`
-    if (!config.isPreview && !config.online) recordGameStarted(`offline-${matchId}`)
+    const matchId = `${isCallBreak ? 'CB' : 'M'}-${Date.now().toString(36)}`
+    if (!config.isPreview && !config.online) recordGameStarted(`${isCallBreak ? 'cb-offline' : 'offline'}-${matchId}`)
 
     onSelectMode?.({
       ...config,
+      game,
       profile,
       matchId
     })
 
     return { success: true }
+  }
+
+  // Online: this player answers the rules check before choosing a room.
+  // Offline: every human at the table answers it when the game starts.
+  const openLobby = (name = profile?.name) => {
+    if (selectedMode === 'online') {
+      setGate({ game: selectedGame, players: [name || 'Player'], then: 'lobby' })
+      setScreen('rules')
+      return
+    }
+    setScreen('lobby')
   }
 
   const handleContinue = () => {
@@ -153,7 +172,7 @@ export default function RummyHome({ onBack, onSelectMode }) {
       setScreen('profile')
       return
     }
-    setScreen('lobby')
+    openLobby()
   }
 
   // New guests get their name, avatar and welcome coins; signed-in players
@@ -161,31 +180,38 @@ export default function RummyHome({ onBack, onSelectMode }) {
   const handleProfileContinue = (nextProfile) => {
     if (account.kind === 'google' || (account.kind === 'guest' && profile)) updateProfile(nextProfile)
     else continueAsGuest(nextProfile)
+    if (afterProfile === 'lobby') {
+      openLobby(nextProfile?.name)
+      return
+    }
     setScreen(afterProfile)
   }
 
   const handleLobbyStart = (config) => {
-    if (!config.isPreview && !config.online && !readStorage(TUTORIAL_KEY, false)) {
-      setPendingConfig(config)
-      setScreen('tutorial')
-      return { success: true }
-    }
-    return launch(config)
+    if (config.isPreview || config.online) return launch(config)
+    const game = config.game || 'rummy'
+    const humans = (config.players ?? [])
+      .filter((player) => !player.isBot)
+      .map((player) => player.name)
+    setGate({
+      game,
+      players: humans.length ? humans : [profile?.name || 'Player'],
+      then: 'launch',
+      config: { ...config, game }
+    })
+    setScreen('rules')
+    return { success: true }
   }
 
-  const finishTutorial = () => {
-    writeStorage(TUTORIAL_KEY, true)
-
-    if (!pendingConfig) {
-      setScreen('modes')
+  const finishGate = () => {
+    const current = gate
+    setGate(null)
+    if (current?.then === 'launch' && current.config) {
+      const result = launch(current.config)
+      if (result.success === false) setScreen('lobby')
       return
     }
-
-    const result = launch(pendingConfig)
-    if (result.success === false) {
-      setScreen('lobby')
-    }
-    setPendingConfig(null)
+    setScreen('lobby')
   }
 
   // ----- account gate: sign in (Google) or play as a guest first -----
@@ -226,13 +252,33 @@ export default function RummyHome({ onBack, onSelectMode }) {
     )
   }
 
+  if (screen === 'rules' && gate) {
+    return (
+      <RulesGate
+        key={`${gate.game}-${gate.players.join('|')}`}
+        game={gate.game}
+        players={gate.players}
+        onDone={finishGate}
+        onBack={() => {
+          setScreen(gate.then === 'launch' ? 'lobby' : 'modes')
+          setGate(null)
+        }}
+      />
+    )
+  }
+
   if (screen === 'tutorial') {
+    const info = GAME_INFO[selectedGame] ?? GAME_INFO.rummy
     return (
       <Tutorial
-        onBack={() => setScreen(pendingConfig ? 'lobby' : 'modes')}
-        onComplete={finishTutorial}
-        onSkip={finishTutorial}
-        startLabel={pendingConfig ? 'Start Game' : 'Finish'}
+        key={selectedGame}
+        lessons={info.lessons}
+        title={`Learn ${info.name}`}
+        subtitle="Every rule, one lesson at a time."
+        onBack={() => setScreen('modes')}
+        onComplete={() => setScreen('modes')}
+        onSkip={() => setScreen('modes')}
+        startLabel="Finish"
       />
     )
   }
@@ -244,6 +290,19 @@ export default function RummyHome({ onBack, onSelectMode }) {
         initialProfile={profile}
         onBack={() => setScreen(afterProfile === 'account' ? 'account' : 'modes')}
         onContinue={handleProfileContinue}
+      />
+    )
+  }
+
+  if (screen === 'lobby' && selectedGame === 'callbreak') {
+    return (
+      <CallBreakLobby
+        key={`cb-${selectedMode}`}
+        mode={selectedMode}
+        profile={profile}
+        initialJoinCode={inviteCode}
+        onBack={() => setScreen('modes')}
+        onStart={handleLobbyStart}
       />
     )
   }
@@ -292,12 +351,12 @@ export default function RummyHome({ onBack, onSelectMode }) {
             <Spade size={38} />
           </div>
 
-          <h1>GameScore Rummy</h1>
+          <h1>Play Games in GameScore</h1>
 
           <p>
             {profile
               ? `Welcome back, ${profile.avatar} ${profile.name}!`
-              : 'Every card tells a story. Every move matters.'}
+              : 'Two card games. Every card tells a story.'}
           </p>
         </div>
 
@@ -325,7 +384,29 @@ export default function RummyHome({ onBack, onSelectMode }) {
         )}
         {rejoinError && <p className="rummy-lobby-error">{rejoinError}</p>}
 
-        <h2>Choose Your Game Mode</h2>
+        <h2>1 · Choose a Game</h2>
+
+        <div className="gs-game-picker" role="radiogroup" aria-label="Game">
+          {GAMES.map((game) => (
+            <button
+              key={game.id}
+              type="button"
+              role="radio"
+              aria-checked={selectedGame === game.id}
+              className={`gs-game-card ${selectedGame === game.id ? 'selected' : ''}`}
+              onClick={() => setSelectedGame(game.id)}
+            >
+              <span className="gs-game-card-suits" aria-hidden="true">{game.suits}</span>
+              <h3>{game.title}</h3>
+              <p>{game.text}</p>
+              <ul>
+                {game.facts.map((fact) => <li key={fact}>{fact}</li>)}
+              </ul>
+            </button>
+          ))}
+        </div>
+
+        <h2>2 · Choose How to Play</h2>
 
         <div className="rummy-mode-container rummy-mode-container-3">
           {MODES.map(({ id, icon: Icon, title, text, tag }) => (
@@ -335,7 +416,7 @@ export default function RummyHome({ onBack, onSelectMode }) {
               onClick={() => setSelectedMode(id)}
               onDoubleClick={() => {
                 setSelectedMode(id)
-                if (profile) setScreen('lobby')
+                if (profile) openLobby()
               }}
             >
               <Icon size={32} />
@@ -356,7 +437,7 @@ export default function RummyHome({ onBack, onSelectMode }) {
 
         <div className="rummy-home-links">
           <button type="button" onClick={() => setScreen('tutorial')}>
-            <BookOpen size={16} /> How to play
+            <BookOpen size={16} /> How to play {GAME_INFO[selectedGame]?.name}
           </button>
           <button type="button" onClick={() => setScreen('account')}>
             <UserCog size={16} /> My profile &amp; stats
@@ -364,7 +445,7 @@ export default function RummyHome({ onBack, onSelectMode }) {
         </div>
 
         <p className="rummy-home-footer">
-          Up to 6 Players · Free Virtual Coins · Play Together
+          Rummy · Call Break · Free Virtual Coins · Play Together
         </p>
       </section>
     </main>

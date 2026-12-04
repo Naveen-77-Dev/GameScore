@@ -11,6 +11,7 @@ import HomePage from "./components/HomePage";
 import { computeTitles } from "./tracker/playerTitles";
 import RummyHome from "./features/playable-rummy/components/RummyHome";
 import RummyTable from "./features/playable-rummy/components/RummyTable";
+import CallBreakTable from "./features/callbreak/components/CallBreakTable";
 import "./features/playable-rummy/styles/rummy.css";
 
 const STORAGE_KEY = "gamescore-data";
@@ -122,8 +123,8 @@ function App() {
   const [expandedRound, setExpandedRound] = useState(null);
 
   // Screens: "home" (landing page), "tracker" (score sheet for real cards),
-  // "playable-rummy" (Rummy menus) and "playing-rummy" (the table).
-  // An online invite link (?room=CODE) opens Rummy directly.
+  // "playable-rummy" (Play Games menus: Rummy and Call Break) and "playing-rummy"
+  // (the table of the chosen game). An online invite link (?room=CODE) opens the menus directly.
   const [currentScreen, setCurrentScreen] = useState(() =>
     new URLSearchParams(window.location.search).has("room") ? "playable-rummy" : "home"
   );
@@ -752,6 +753,18 @@ function App() {
   const titleOf = (name, ...ids) => (titleMap[name] ?? []).find((title) => ids.includes(title.id));
 
 
+  if (currentScreen === "playing-rummy" && rummyGameConfig?.game === "callbreak") {
+    return (
+      <CallBreakTable
+        gameConfig={rummyGameConfig}
+        onBack={() => {
+          setRummyGameConfig(null);
+          setCurrentScreen("playable-rummy");
+        }}
+      />
+    );
+  }
+
   if (currentScreen === "playing-rummy") {
     return (
       <RummyTable
@@ -809,9 +822,9 @@ function App() {
           type="button"
           className="topbar-play"
           onClick={() => setCurrentScreen("playable-rummy")}
-          title="Play Rummy online"
+          title="Play Rummy or Call Break"
         >
-          <Play size={16} /> <span>Play Rummy</span>
+          <Play size={16} /> <span>Play Games</span>
         </button>
       </header>
 

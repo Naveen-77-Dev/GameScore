@@ -22,6 +22,7 @@ services:
         - server/**
         - src/features/playable-rummy/engine/**
         - src/features/playable-rummy/util/**
+        - src/features/callbreak/engine/**
     envVars:
       - key: NODE_VERSION
         value: "22"

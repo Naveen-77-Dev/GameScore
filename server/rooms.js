@@ -1,18 +1,22 @@
-// Room management and the Socket.io protocol for online Rummy.
+// Room management and the Socket.io protocol for online Rummy and Call Break.
+// The rules of each game live in modes.js; this file runs seats, turns, timers
+// and coins the same way for both.
 //
 // Client -> server (all with an acknowledgement callback):
-//   room:create  { token, name, avatar, idToken?, maxPlayers, scoreLimit, isPublic, entryFee }
+//   room:create  { token, name, avatar, idToken?, game, maxPlayers, scoreLimit, isPublic, entryFee }
+//                game is "rummy" (default) or "callbreak" (always 4 seats)
 //   room:join    { token, name, avatar, idToken?, code }
-//   room:random  { token, name, avatar, idToken? }
+//   room:random  { token, name, avatar, idToken?, game }
 //
 // idToken is a Google player's Firebase ID token. Coin rooms (entryFee > 0)
 // only seat Google players: the server takes each player's fee when a match
-// starts and pays the whole pool to the match winner.
+// starts and pays the whole pool to the match winner (tied Call Break winners share it).
 //   room:sync    { token, code }            reattach after reload / reconnect
 //   room:leave   {}
 //   room:addBot  {}   room:removeBot {}     host only, before the game starts
 //   room:start   {}                         host only
-//   game:action  { type, cardId?, groups? } drawClosed | drawDiscard | discard | declare | drop
+//   game:action  Rummy:      { type, cardId?, groups? } drawClosed | drawDiscard | discard | declare | drop
+//                Call Break: { type: "bid", bid } | { type: "play", cardId }
 //   game:next    { roundId }                start the next round now (it also starts
 //                                           by itself after a countdown: nextRoundAt)
 //   game:again   {}                         new match after a match ends
@@ -25,27 +29,10 @@
 //   chat:history { code, messages }         recent messages, sent on joining
 
 import { randomInt } from "node:crypto";
-import {
-  buildRound,
-  buildNextRound,
-  applyAction,
-  decideAutoMove,
-  getStanding,
-  viewFor,
-} from "./game.js";
+import { modeOf, isGame, MODES } from "./modes.js";
 import { coinsEnabled, verifyPlayer, getBalance, chargeEntryFees, payPrize } from "./accounts.js";
-import {
-  CHAT_REACTIONS,
-  CHAT_MAX_LENGTH,
-  NEXT_ROUND_SECONDS,
-} from "../src/features/playable-rummy/util/gameConstants.js";
+import { CHAT_REACTIONS, CHAT_MAX_LENGTH } from "../src/features/playable-rummy/util/gameConstants.js";
 
-const TURN_MS = Number(process.env.TURN_SECONDS || 60) * 1000;
-const OFFLINE_TURN_MS = Number(process.env.OFFLINE_TURN_SECONDS || 20) * 1000;
-const BOT_DRAW_MS = 1300;
-const BOT_DISCARD_MS = 1200;
-// The result appears on screens ~0.7s after the last card lands; then a 5s countdown.
-const NEXT_ROUND_MS = NEXT_ROUND_SECONDS * 1000 + 1500;
 const CHAT_GAP_MS = 600;
 const CHAT_HISTORY = 30;
 const ROOM_IDLE_MS = 15 * 60 * 1000;
@@ -114,6 +101,7 @@ export function createRoomServer(io) {
   const emitRoom = (room) => io.to(room.code).emit("room:update", publicRoom(room));
 
   const payloadFor = (room, seat) => {
+    const mode = modeOf(room);
     const round = room.round;
     const me = round.players.find((player) => player.name === seat.name) ?? null;
     let action = room.lastAction;
@@ -122,13 +110,14 @@ export function createRoomServer(io) {
     }
     return {
       code: room.code,
+      game: mode.id,
       seq: room.seq,
       matchId: room.matchId ?? null,
       coins: room.coins ? { fee: room.coins.fee, pool: room.coins.pool } : null,
       you: me?.id ?? null,
-      round: viewFor(round, seat.name),
+      round: mode.viewFor(round, seat.name),
       lastAction: action,
-      standing: getStanding(round),
+      standing: mode.getStanding(round),
       turnDeadline: room.turnDeadline,
       nextRoundAt: round.status === "completed" && room.nextRoundFor === round.id ? room.nextRoundAt : null,
       serverTime: Date.now(),
@@ -161,15 +150,16 @@ export function createRoomServer(io) {
     clearTimeout(room.timer);
     room.timer = null;
 
+    const mode = modeOf(room);
     const round = room.round;
 
     // A finished round (match not over) deals the next one by itself after a countdown.
     if (room.status === "playing" && round?.status === "completed") {
       room.turnDeadline = null;
-      if (getStanding(round)?.matchOver) return;
+      if (mode.getStanding(round)?.matchOver) return;
       if (room.nextRoundFor !== round.id) {
         room.nextRoundFor = round.id;
-        room.nextRoundAt = Date.now() + NEXT_ROUND_MS;
+        room.nextRoundAt = Date.now() + mode.nextRoundMs;
       }
       room.timer = setTimeout(() => startNextRound(room, round.id), Math.max(0, room.nextRoundAt - Date.now()));
       return;
@@ -186,25 +176,24 @@ export function createRoomServer(io) {
 
     if (seat.isBot) {
       room.turnDeadline = null;
-      const delay = round.pendingAction === "draw" ? BOT_DRAW_MS : BOT_DISCARD_MS;
-      room.timer = setTimeout(() => autoMove(room, current.id, false), delay);
+      room.timer = setTimeout(() => autoMove(room, current.id, false), mode.botDelay(round));
       return;
     }
 
     const turnKey = `${round.id}:${round.turnNumber}`;
-    const limit = seat.sockets.size > 0 ? TURN_MS : OFFLINE_TURN_MS;
+    const limit = mode.turnMs(round, seat.sockets.size > 0);
     if (room.turnKey !== turnKey || !room.turnDeadline) {
       room.turnKey = turnKey;
       room.turnDeadline = Date.now() + limit;
     } else if (seat.sockets.size === 0) {
-      room.turnDeadline = Math.min(room.turnDeadline, Date.now() + OFFLINE_TURN_MS);
+      room.turnDeadline = Math.min(room.turnDeadline, Date.now() + mode.turnMs(round, false));
     }
 
     room.timer = setTimeout(() => autoMove(room, current.id, true), Math.max(0, room.turnDeadline - Date.now()));
   };
 
   const commitMove = (room, playerId, move) => {
-    const { round, action } = applyAction(room.round, playerId, move);
+    const { round, action } = modeOf(room).applyAction(room.round, playerId, move);
     room.round = round;
     room.lastAction = action;
     room.seq += 1;
@@ -218,8 +207,9 @@ export function createRoomServer(io) {
   const startNextRound = (room, roundId) => {
     const round = room.round;
     if (!rooms.has(room.code) || !round || round.status !== "completed" || round.id !== roundId) return;
-    if (getStanding(round)?.matchOver) return;
-    room.round = buildNextRound(round, room.seats.map((seat) => seat.name));
+    const mode = modeOf(room);
+    if (mode.getStanding(round)?.matchOver) return;
+    room.round = mode.buildNext(round, room.seats.map((seat) => seat.name));
     room.lastAction = { type: "start" };
     room.seq += 1;
     touch(room);
@@ -227,21 +217,38 @@ export function createRoomServer(io) {
     emitGame(room);
   };
 
-  // When a coin match ends, the whole pool goes to the winner (once). A winner
-  // who left (now played by the computer) or a computer player gets nothing.
+  // When a coin match ends, the whole pool goes to the winner (once); tied
+  // winners share it equally. A winner who left (now played by the computer)
+  // or a computer player gets nothing: their share goes unclaimed.
   const settlePrize = (room) => {
-    const standing = room.round?.status === "completed" ? getStanding(room.round) : null;
+    const mode = modeOf(room);
+    const standing = room.round?.status === "completed" ? mode.getStanding(room.round) : null;
     if (!standing?.matchOver || !room.coins || room.coins.settled) return;
     room.coins.settled = true;
-    const seat = room.seats.find((item) => item.name === standing.matchWinner?.name);
-    if (!seat || seat.isBot || !seat.uid) return;
-    payPrize(seat.uid, room.coins.pool, room.matchId).catch((error) =>
-      console.error(`[${room.code}] prize payment failed:`, error.message)
-    );
+    const winners = mode.winners(standing);
+    if (!winners.length) return;
+    const share = Math.floor(room.coins.pool / winners.length);
+    for (const winner of winners) {
+      const seat = room.seats.find((item) => item.name === winner.name);
+      if (!seat || seat.isBot || !seat.uid) continue;
+      payPrize(seat.uid, share, room.matchId).catch((error) =>
+        console.error(`[${room.code}] prize payment failed:`, error.message)
+      );
+    }
+  };
+
+  const addBotSeat = (room) => {
+    const used = new Set(room.seats.map((seat) => seat.name.toLowerCase()));
+    const name = BOT_NAMES.find((item) => !used.has(item.toLowerCase())) ?? uniqueName(room, "Bot");
+    room.seats.push({ token: `bot-${name}-${Date.now()}-${randomInt(1e6)}`, name, avatar: "🤖", isBot: true, sockets: new Set() });
   };
 
   // Start a match: take entry fees in a coin room, then deal the first round.
   const startMatch = async (room) => {
+    const mode = modeOf(room);
+    if (mode.fillWithBots) {
+      while (room.seats.length < room.settings.maxPlayers) addBotSeat(room);
+    }
     const fee = room.settings.entryFee || 0;
     const matchId = `${room.code}-${Date.now().toString(36)}`;
     let coins = null;
@@ -256,7 +263,7 @@ export function createRoomServer(io) {
     if (!rooms.has(room.code)) return;
     room.matchId = matchId;
     room.coins = coins;
-    room.round = buildRound({ names: room.seats.map((seat) => seat.name), scoreLimit: room.settings.scoreLimit });
+    room.round = mode.buildFirst(room);
     room.status = "playing";
     room.lastAction = { type: "start" };
     room.seq += 1;
@@ -280,19 +287,20 @@ export function createRoomServer(io) {
   // Computer turn, or an automatic move for a human who timed out.
   const autoMove = (room, playerId, timedOut) => {
     if (!rooms.has(room.code) || room.round?.currentPlayerId !== playerId) return;
+    const mode = modeOf(room);
     try {
-      const move = decideAutoMove(room.round, playerId, { simple: timedOut });
+      const move = mode.decideAutoMove(room.round, playerId, timedOut);
       if (move) commitMove(room, playerId, move);
     } catch {
       try {
-        commitMove(room, playerId, decideAutoMove(room.round, playerId, { simple: true }));
+        commitMove(room, playerId, mode.decideAutoMove(room.round, playerId, true));
       } catch (error) {
         console.error(`[${room.code}] auto move failed:`, error.message);
       }
     }
 
-    // A timed-out human finishes the whole turn: draw, then discard.
-    if (timedOut && room.round?.currentPlayerId === playerId && room.round.pendingAction === "discard") {
+    // A timed-out Rummy player finishes the whole turn: draw, then discard.
+    if (timedOut && room.round && mode.continuesAfterTimeout(room.round, playerId)) {
       clearTimeout(room.timer);
       room.timer = setTimeout(() => autoMove(room, playerId, true), 900);
     }
@@ -409,7 +417,10 @@ export function createRoomServer(io) {
 
     handle("room:create", async (data) => {
       const token = cleanToken(data.token);
-      const maxPlayers = Math.min(6, Math.max(2, Number(data.maxPlayers) || 4));
+      const game = isGame(data.game) ? data.game : "rummy";
+      const mode = MODES[game];
+      const maxPlayers =
+        game === "callbreak" ? mode.maxPlayers : Math.min(mode.maxPlayers, Math.max(2, Number(data.maxPlayers) || 4));
       const scoreLimit = SCORE_LIMITS.includes(Number(data.scoreLimit)) ? Number(data.scoreLimit) : 101;
       const entryFee = ENTRY_FEES.includes(Number(data.entryFee)) ? Number(data.entryFee) : 0;
       const uid = await verifyPlayer(data.idToken);
@@ -421,7 +432,7 @@ export function createRoomServer(io) {
       const room = {
         code: newCode(),
         status: "waiting",
-        settings: { maxPlayers, scoreLimit, isPublic: data.isPublic !== false, entryFee },
+        settings: { game, maxPlayers, scoreLimit, isPublic: data.isPublic !== false, entryFee },
         hostToken: token,
         seats: [],
         round: null,
@@ -449,6 +460,7 @@ export function createRoomServer(io) {
 
     handle("room:random", async (data) => {
       const token = cleanToken(data.token);
+      const game = isGame(data.game) ? data.game : "rummy";
       const uid = await verifyPlayer(data.idToken);
       const balance = uid ? await getBalance(uid) : 0;
       const canAfford = (room) =>
@@ -458,6 +470,7 @@ export function createRoomServer(io) {
         .filter(
           (room) =>
             room.status === "waiting" &&
+            (room.settings.game ?? "rummy") === game &&
             room.settings.isPublic &&
             canAfford(room) &&
             room.seats.length < room.settings.maxPlayers &&
@@ -490,9 +503,7 @@ export function createRoomServer(io) {
       const { room } = requireHost(socket);
       if (room.status !== "waiting") throw new Error("The game has already started.");
       if (room.seats.length >= room.settings.maxPlayers) throw new Error("The room is full.");
-      const used = new Set(room.seats.map((seat) => seat.name.toLowerCase()));
-      const name = BOT_NAMES.find((item) => !used.has(item.toLowerCase())) ?? uniqueName(room, "Bot");
-      room.seats.push({ token: `bot-${name}-${Date.now()}`, name, avatar: "🤖", isBot: true, sockets: new Set() });
+      addBotSeat(room);
       touch(room);
       emitRoom(room);
     });
@@ -509,7 +520,9 @@ export function createRoomServer(io) {
     handle("room:start", async () => {
       const { room } = requireHost(socket);
       if (room.status !== "waiting") throw new Error("The game has already started.");
-      if (room.seats.length < 2) throw new Error("At least 2 players are needed. Invite a friend or add a computer player.");
+      if (room.seats.length < modeOf(room).minPlayers) {
+        throw new Error("At least 2 players are needed. Invite a friend or add a computer player.");
+      }
       await startOnce(room);
     });
 
@@ -518,11 +531,7 @@ export function createRoomServer(io) {
       if (room.status !== "playing" || !room.round) throw new Error("The game has not started.");
       const player = room.round.players.find((item) => item.name === seat.name);
       if (!player) throw new Error("You are not playing this round.");
-      commitMove(room, player.id, {
-        type: String(data.type),
-        cardId: data.cardId ? String(data.cardId) : undefined,
-        groups: Array.isArray(data.groups) ? data.groups.slice(0, 14) : [],
-      });
+      commitMove(room, player.id, data);
     });
 
     handle("game:next", (data) => {
@@ -530,7 +539,7 @@ export function createRoomServer(io) {
       const round = room.round;
       if (!round || round.status !== "completed") return { ok: true };
       if (data.roundId && data.roundId !== round.id) return { ok: true };
-      if (getStanding(round)?.matchOver) throw new Error("The match is over. Start a new match instead.");
+      if (modeOf(room).getStanding(round)?.matchOver) throw new Error("The match is over. Start a new match instead.");
       startNextRound(room, round.id);
     });
 
@@ -556,7 +565,7 @@ export function createRoomServer(io) {
 
     handle("game:again", async () => {
       const { room } = requireRoom(socket);
-      if (!room.round || !getStanding(room.round)?.matchOver) return { ok: true };
+      if (!room.round || !modeOf(room).getStanding(room.round)?.matchOver) return { ok: true };
       await startOnce(room);
     });
 

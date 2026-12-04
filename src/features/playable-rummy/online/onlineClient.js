@@ -1,4 +1,4 @@
-// Connection to the online Rummy server, shared by the lobby and the table.
+// Connection to the online game server (Rummy and Call Break), shared by the lobby and the table.
 // State lives outside React so moving between screens keeps the connection.
 
 import { useSyncExternalStore } from "react";
@@ -164,7 +164,8 @@ export const createRoom = async (profile, settings) =>
 export const joinRoom = async (profile, code) =>
   rememberRoom(await request("room:join", { ...(await identity(profile)), code }));
 
-export const joinRandomRoom = async (profile) => rememberRoom(await request("room:random", await identity(profile)));
+export const joinRandomRoom = async (profile, game = "rummy") =>
+  rememberRoom(await request("room:random", { ...(await identity(profile)), game }));
 
 export async function rejoinRoom(code) {
   const reply = await request("room:sync", { token: getToken(), code });

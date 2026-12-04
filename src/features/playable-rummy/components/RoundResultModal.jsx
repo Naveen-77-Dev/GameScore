@@ -33,7 +33,7 @@ function useCountdown(deadline, onZero) {
 
 const CONFETTI_COLORS = ["#f4df9b", "#d6ad55", "#34d399", "#f87171", "#60a5fa", "#fffdf5"];
 
-function Confetti({ count = 46 }) {
+export function Confetti({ count = 46 }) {
   const pieces = useMemo(
     () =>
       Array.from({ length: count }, (_, index) => ({

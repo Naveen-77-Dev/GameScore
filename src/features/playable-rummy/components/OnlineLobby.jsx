@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 
 import RummyWalletButton from './RummyWalletButton'
+import RulesGate, { GAME_INFO, hasConfirmedRules } from './RulesGate'
 import { useAccount } from '../account/accountStore'
 import {
   useOnline,
@@ -35,8 +36,10 @@ import {
   getRoomUrl
 } from '../online/onlineClient'
 
-export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onStart }) {
+export default function OnlineLobby({ game = 'rummy', profile, initialJoinCode = '', onBack, onStart }) {
   const online = useOnline()
+  const isCallBreak = game === 'callbreak'
+  const [, setRulesTick] = useState(0)
   const [screen, setScreen] = useState(online.code ? 'waiting' : initialJoinCode ? 'join' : 'options')
   const [playerCount, setPlayerCount] = useState(4)
   const [scoreLimit, setScoreLimit] = useState(101)
@@ -56,9 +59,15 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
   // The host started the game: go to the table.
   useEffect(() => {
     if (online.code && online.game?.code === online.code) {
-      onStart?.({ mode: 'online', online: true, roomCode: online.code, isPreview: false })
+      onStart?.({
+        mode: 'online',
+        online: true,
+        roomCode: online.code,
+        isPreview: false,
+        game: online.room?.settings?.game || online.game?.room?.settings?.game || 'rummy'
+      })
     }
-  }, [online.code, online.game, onStart])
+  }, [online.code, online.game, online.room, onStart])
 
   const run = async (task) => {
     setPending(true)
@@ -70,7 +79,13 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
   }
 
   const handleCreate = async () => {
-    const reply = await run(() => createRoom(profile, { maxPlayers: playerCount, scoreLimit, isPublic, entryFee: isGoogle ? entryFee : 0 }))
+    const reply = await run(() => createRoom(profile, {
+      game,
+      maxPlayers: isCallBreak ? 4 : playerCount,
+      scoreLimit,
+      isPublic,
+      entryFee: isGoogle ? entryFee : 0
+    }))
     if (reply?.ok) setScreen('waiting')
   }
 
@@ -85,7 +100,7 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
   }
 
   const handleRandom = async () => {
-    const reply = await run(() => joinRandomRoom(profile))
+    const reply = await run(() => joinRandomRoom(profile, game))
     if (reply?.ok) setScreen('waiting')
   }
 
@@ -116,9 +131,10 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
 
   const share = async () => {
     const url = getRoomUrl(online.code)
-    const text = `Join my GameScore Rummy table! Room code: ${online.code}`
+    const gameName = GAME_INFO[online.room?.settings?.game]?.name ?? 'Rummy'
+    const text = `Join my GameScore ${gameName} table! Room code: ${online.code}`
     try {
-      if (navigator.share) await navigator.share({ title: 'GameScore Rummy', text, url })
+      if (navigator.share) await navigator.share({ title: `GameScore ${gameName}`, text, url })
       else await copy(`${text}\n${url}`, 'invite')
     } catch {
       // Share sheet dismissed.
@@ -130,7 +146,10 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
   const me = seats.find((seat) => seat.name === online.seatName)
   const isHost = Boolean(me?.isHost)
   const maxPlayers = room?.settings?.maxPlayers ?? playerCount
-  const canStart = isHost && seats.length >= 2
+  const roomGame = room?.settings?.game ?? game
+  const roomIsCallBreak = roomGame === 'callbreak'
+  // Call Break always has 4 seats: empty ones get computer players at the start.
+  const canStart = isHost && (roomIsCallBreak ? seats.length >= 1 : seats.length >= 2)
 
   const connectionNote = !online.connected && (
     <div className="rummy-room-server-note">
@@ -142,6 +161,17 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
       </span>
     </div>
   )
+
+  if (screen === 'waiting' && room && !hasConfirmedRules(roomGame, profile?.name)) {
+    return (
+      <RulesGate
+        game={roomGame}
+        players={[profile?.name || 'Player']}
+        onDone={() => setRulesTick((tick) => tick + 1)}
+        onBack={handleLeave}
+      />
+    )
+  }
 
   return (
     <main className="rummy-home rummy-lobby-screen">
@@ -163,7 +193,7 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
             <>
               <div className="rummy-lobby-section-heading">
                 <Globe size={21} />
-                <h2>Online Multiplayer</h2>
+                <h2>{GAME_INFO[game]?.name ?? 'Rummy'} · Online Multiplayer</h2>
               </div>
               <p className="rummy-lobby-description">
                 Play live with friends on their own phones, {profile?.avatar} {profile?.name}.
@@ -199,9 +229,16 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
             <>
               <div className="rummy-lobby-section-heading">
                 <Plus size={21} />
-                <h2>Create a Room</h2>
+                <h2>Create a {isCallBreak ? 'Call Break' : 'Rummy'} Room</h2>
               </div>
 
+              {isCallBreak && (
+                <p className="rummy-lobby-description">
+                  4 seats · 5 rounds · spades are trump. Empty seats are filled with computer players when you start.
+                </p>
+              )}
+
+              {!isCallBreak && (
               <div className="rummy-lobby-field">
                 <label>Table Size</label>
                 <div className="rummy-player-count-grid">
@@ -220,6 +257,9 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
                 </div>
               </div>
 
+              )}
+
+              {!isCallBreak && (
               <div className="rummy-lobby-field">
                 <label htmlFor="online-score-limit">Score Limit</label>
                 <select id="online-score-limit" value={scoreLimit} onChange={(event) => setScoreLimit(Number(event.target.value))}>
@@ -228,6 +268,7 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
                   ))}
                 </select>
               </div>
+              )}
 
               <div className="rummy-lobby-field">
                 <label htmlFor="online-entry-fee">Entry Fee Per Player</label>
@@ -245,7 +286,7 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
                   {!isGoogle
                     ? 'Coin rooms are for signed-in players. Log in or sign up from your profile to create one.'
                     : entryFee > 0
-                      ? `Every player pays ${entryFee} coins when the match starts. The winner takes the whole pool. Only signed-in players can join.`
+                      ? `Every player pays ${entryFee} coins when the match starts. The winner takes the whole pool${isCallBreak ? ' (tied winners share it)' : ''}. Only signed-in players can join.`
                       : 'No coins needed. Anyone can join, including guests.'}
                 </p>
               </div>
@@ -337,7 +378,7 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
             <div className="rummy-room-waiting">
               <div className="rummy-room-success">
                 <Check size={20} />
-                {isHost ? 'Room Created' : 'Joined Room'}
+                {isHost ? 'Room Created' : 'Joined Room'} · {GAME_INFO[roomGame]?.name ?? 'Rummy'}
               </div>
 
               <div className="rummy-room-code-card">
@@ -424,7 +465,11 @@ export default function OnlineLobby({ profile, initialJoinCode = '', onBack, onS
                   disabled={!canStart || pending}
                 >
                   <Gamepad2 size={20} />
-                  {canStart ? `Start Game · ${seats.length} players` : 'Waiting for players…'}
+                  {!canStart
+                    ? 'Waiting for players…'
+                    : roomIsCallBreak && seats.length < maxPlayers
+                      ? `Start Game · ${maxPlayers - seats.length} computer player${maxPlayers - seats.length === 1 ? '' : 's'} join`
+                      : `Start Game · ${seats.length} players`}
                 </button>
               ) : (
                 <div className="rummy-room-server-note">

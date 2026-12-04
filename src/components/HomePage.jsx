@@ -9,14 +9,15 @@ const CHOICES = [
     art: onlineRummyArt,
     icon: Globe,
     eyebrow: "PLAY ON THIS DEVICE OR ONLINE",
-    title: "Play Rummy Online",
-    text: "Deal a real game of 13-card Rummy with friends online, against the computer, or pass and play on one device.",
+    title: "Play Games in GameScore",
+    text: "Two card games, Rummy and Call Break. Play with friends online, against the computer, or pass and play on one device.",
     points: [
-      { icon: Users, text: "2–6 players · invite with a room code" },
+      { icon: Spade, text: "13-card Rummy · 4-player Call Break" },
+      { icon: Users, text: "Invite friends with a room code" },
       { icon: MessageCircle, text: "Chat, reactions and live tables" },
-      { icon: Coins, text: "1,000 free coins to start" },
+      { icon: Coins, text: "Coin tables · 1,000 free coins to start" },
     ],
-    action: "Play Rummy",
+    action: "Play Games",
   },
   {
     id: "tracker",
@@ -56,11 +57,11 @@ export default function HomePage({ onPlayOnline, onOpenTracker }) {
           Play the game. <span>Keep the score.</span>
         </h1>
         <p className="gs-home-lead">
-          GameScore is your card-night companion. Play Rummy at a live table with friends anywhere, or use it as a
-          smart score sheet when the real cards come out.
+          GameScore is your card-night companion. Play Rummy or Call Break at a live table with friends anywhere, or
+          use it as a smart score sheet when the real cards come out.
         </p>
         <ul className="gs-home-facts" aria-label="Highlights">
-          <li><b>13-card</b> Indian Rummy</li>
+          <li><b>2 games</b> Rummy · Call Break</li>
           <li><b>2–6</b> players</li>
           <li><b>Free</b> to play · no real money</li>
         </ul>

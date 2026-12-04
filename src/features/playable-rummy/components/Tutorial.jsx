@@ -8,7 +8,7 @@ import {
   BookOpen
 } from 'lucide-react'
 
-const lessons = [
+export const rummyLessons = [
   {
     title: 'Welcome to GameScore Rummy',
     subtitle: 'Understand the objective',
@@ -120,7 +120,15 @@ const lessons = [
   }
 ]
 
-export default function Tutorial({ onBack, onComplete, onSkip, startLabel = 'Complete Tutorial' }) {
+export default function Tutorial({
+  onBack,
+  onComplete,
+  onSkip,
+  startLabel = 'Complete Tutorial',
+  lessons = rummyLessons,
+  title = 'Learn GameScore Rummy',
+  subtitle = 'Complete this tutorial before your first match.'
+}) {
   const [currentLesson, setCurrentLesson] = useState(0)
 
   const lesson = lessons[currentLesson]
@@ -156,8 +164,8 @@ export default function Tutorial({ onBack, onComplete, onSkip, startLabel = 'Com
             <span className="rummy-tutorial-eyebrow">
               GAMESCORE ACADEMY
             </span>
-            <h1>Learn GameScore Rummy</h1>
-            <p>Complete this tutorial before your first match.</p>
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
           </div>
 
           {onSkip && (
