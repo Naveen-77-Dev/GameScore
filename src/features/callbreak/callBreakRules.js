@@ -43,8 +43,8 @@ export const callBreakLessons = [
       "The player after the dealer leads the first trick with any card.",
       "Each player plays exactly one card per trick, in turn.",
       "You must follow the suit led if you have a card of that suit.",
-      "If you have no card of the suit led, you may play any card — a spade or any other suit.",
-      "You are never forced to play a spade.",
+      "If you have no card of the suit led, you must play a spade (♠) if you have one.",
+      "Only if you have neither the suit led nor any spade may you play a card of any other suit.",
     ],
   },
   {
@@ -56,6 +56,7 @@ export const callBreakLessons = [
       "A card of another suit (not a spade) can never win the trick.",
       "The winner collects the trick and leads the next one.",
       "Example: ♥10 led, then ♥K, ♠3, ♥A — the ♠3 wins because spades are trump.",
+      "Arrange your hand any way you like: drag cards with the mouse (or finger), or press Auto Sort.",
     ],
   },
   {

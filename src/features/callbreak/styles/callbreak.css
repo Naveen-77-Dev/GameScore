@@ -428,6 +428,81 @@
   box-shadow: 0 0 0 3px var(--gold), 0 10px 22px rgba(255, 165, 82, 0.45) !important;
 }
 
+/* Dragging: cards can be picked up with the mouse or a finger at any time. */
+button.cb-hand-card {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cb-hand.is-dragging .cb-hand-card {
+  cursor: grabbing;
+}
+
+.cb-hand.is-dragging .cb-hand-card:not(.is-dragged):hover {
+  transform: none;
+}
+
+.cb-hand-card.is-dragged {
+  opacity: 0.3;
+  transform: none !important;
+}
+
+/* The card following the pointer while dragging. */
+.cb-drag-ghost {
+  position: fixed;
+  z-index: 2000;
+  pointer-events: none;
+  rotate: 5deg;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.6));
+  transition: rotate 0.15s, scale 0.15s;
+}
+
+.cb-drag-ghost.is-over-table {
+  rotate: 0deg;
+  scale: 1.08;
+}
+
+.cb-hand-card.is-drop-before::before,
+.cb-hand-card.is-drop-after::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 4px;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(255, 165, 82, 0.8);
+  z-index: 5;
+  animation: rt-fade 0.15s both;
+}
+
+.cb-hand-card.is-drop-before::before {
+  left: -4px;
+}
+
+.cb-hand-card.is-drop-after::after {
+  right: -4px;
+}
+
+/* Dragging a card over the table. */
+.cb-trick.is-drop-ok,
+.cb-trick.is-drop-bad {
+  border-radius: 28px;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+
+.cb-trick.is-drop-ok {
+  background: rgba(52, 211, 153, 0.12);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.7), 0 0 30px rgba(52, 211, 153, 0.35);
+}
+
+.cb-trick.is-drop-bad {
+  background: rgba(248, 113, 113, 0.1);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.6);
+}
+
 .cb-hand.is-dealing .cb-hand-card {
   animation: rt-deal 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(var(--i) * 55ms);

@@ -12,6 +12,7 @@ import {
   AlertCircle,
   Lightbulb,
   Hand,
+  ListOrdered,
 } from "lucide-react";
 
 import {
@@ -27,6 +28,8 @@ import {
   placeBid,
   playCard,
   getLegalCards,
+  illegalReason,
+  sortHand,
   ledSuitOf,
   winningPlay,
   getStanding,
@@ -296,7 +299,7 @@ function CallBreakScreen({ gameConfig, onBack, fullscreen }) {
   const submitCard = async (cardId) => {
     if (!canPlay || !cardId) return;
     if (!legalIds.has(cardId)) {
-      showToast(`Follow suit: play a ${suitSymbol(ledSuitOf(round.trick))} card.`, "error");
+      showToast(illegalReason(round, viewer.id, cardId) ?? "You can't play that card now.", "error");
       return;
     }
     setSelectedId(null);
@@ -318,13 +321,153 @@ function CallBreakScreen({ gameConfig, onBack, fullscreen }) {
 
   // Tap a card to lift it, tap it again (or press Play) to play it.
   const handleCardClick = (card) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
     if (!canPlay) return;
     if (!legalIds.has(card.id)) {
-      showToast(`You must follow suit: play a ${suitSymbol(ledSuitOf(round.trick))} card.`, "error");
+      showToast(illegalReason(round, viewer.id, card.id) ?? "You can't play that card now.", "error");
       return;
     }
     if (selectedId === card.id) submitCard(card.id);
     else setSelectedId(card.id);
+  };
+
+  // ----- hand order: drag to rearrange, Auto Sort by suit and rank -------------
+  // The order is only how this player likes to see their cards; it never
+  // changes the game. Cards that arrive (a new deal) are added at the end.
+
+  const [handOrders, setHandOrders] = useState({});
+  const orderKey = round && bottomPlayer ? `${round.id}:${bottomPlayer.id}` : null;
+  const bottomCards = bottomPlayer?.cards ?? [];
+  const orderedHand = useMemo(() => {
+    const saved = orderKey ? handOrders[orderKey] : null;
+    if (!saved) return bottomCards;
+    const byId = new Map(bottomCards.map((card) => [card.id, card]));
+    const kept = saved.map((id) => byId.get(id)).filter(Boolean);
+    const keptIds = new Set(kept.map((card) => card.id));
+    return [...kept, ...bottomCards.filter((card) => !keptIds.has(card.id))];
+  }, [orderKey, handOrders, bottomCards]);
+
+  const setHandOrder = (ids) => {
+    if (orderKey) setHandOrders((previous) => ({ ...previous, [orderKey]: ids }));
+  };
+
+  const handleAutoSort = () => {
+    setHandOrder(sortHand(bottomCards).map((card) => card.id));
+    showToast("Cards sorted by suit (♠ ♥ ♣ ♦), high to low.");
+  };
+
+  const handRef = useRef(null);
+  const trickRef = useRef(null);
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  // { id, dx, dy, dropIndex, overTable } while a card is being dragged.
+  const [drag, setDrag] = useState(null);
+
+  const dropTarget = (event, draggedId) => {
+    const hand = handRef.current;
+    const handRect = hand?.getBoundingClientRect();
+    const trickRect = trickRef.current?.getBoundingClientRect();
+    const overTable = Boolean(
+      handRect &&
+        (event.clientY < handRect.top - 24 ||
+          (trickRect &&
+            event.clientX >= trickRect.left &&
+            event.clientX <= trickRect.right &&
+            event.clientY >= trickRect.top &&
+            event.clientY <= trickRect.bottom))
+    );
+    // Insertion point: before the first card whose middle is right of the pointer.
+    const others = [...(hand?.querySelectorAll("[data-hand-id]") ?? [])].filter(
+      (element) => element.dataset.handId !== draggedId
+    );
+    let dropIndex = others.length;
+    for (let index = 0; index < others.length; index++) {
+      const rect = others[index].getBoundingClientRect();
+      if (event.clientX < rect.left + rect.width / 2) {
+        dropIndex = index;
+        break;
+      }
+    }
+    return { overTable, dropIndex, beforeId: others[dropIndex]?.dataset.handId ?? null };
+  };
+
+  const handlePointerDown = (event, card) => {
+    if (!viewer || (event.pointerType === "mouse" && event.button !== 0)) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    // The table box is the ghost card's positioning frame (it uses CSS containment).
+    const frame = event.currentTarget.closest(".rt-viewport")?.getBoundingClientRect() ?? { left: 0, top: 0 };
+    dragRef.current = {
+      frameX: frame.left,
+      frameY: frame.top,
+      id: card.id,
+      x: event.clientX,
+      y: event.clientY,
+      grabX: event.clientX - rect.left,
+      grabY: event.clientY - rect.top,
+      width: rect.width,
+      pointerId: event.pointerId,
+      moved: false,
+    };
+    // Keep receiving moves even when the pointer passes over the overlapping cards.
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handlePointerMove = (event) => {
+    const current = dragRef.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    const dx = event.clientX - current.x;
+    const dy = event.clientY - current.y;
+    if (!current.moved) {
+      if (Math.hypot(dx, dy) < 7) return;
+      current.moved = true;
+    }
+    const target = dropTarget(event, current.id);
+    current.target = target;
+    setDrag({
+      id: current.id,
+      left: event.clientX - current.grabX - current.frameX,
+      top: event.clientY - current.grabY - current.frameY,
+      width: current.width,
+      ...target,
+    });
+  };
+
+  const handlePointerUp = (event) => {
+    const current = dragRef.current;
+    dragRef.current = null;
+    if (!current || current.pointerId !== event.pointerId || !current.moved) {
+      setDrag(null);
+      return;
+    }
+    suppressClickRef.current = true;
+    setTimeout(() => {
+      suppressClickRef.current = false;
+    }, 0);
+    setDrag(null);
+    const target = current.target ?? dropTarget(event, current.id);
+
+    // Dropped on the table: play it, if it's this player's turn and the card is allowed.
+    if (target.overTable) {
+      if (canPlay && legalIds.has(current.id)) submitCard(current.id);
+      else if (canPlay) showToast(illegalReason(round, viewer.id, current.id) ?? "You can't play that card now.", "error");
+      else if (isMyTurn && bidding) showToast("Choose your bid first.");
+      else if (playing) showToast("Wait for your turn to play a card.");
+      return;
+    }
+
+    // Dropped in the hand: move the card to its new place.
+    const ids = orderedHand.map((card) => card.id).filter((id) => id !== current.id);
+    const at = target.beforeId ? ids.indexOf(target.beforeId) : ids.length;
+    ids.splice(at === -1 ? ids.length : at, 0, current.id);
+    setHandOrder(ids);
+  };
+
+  const handlePointerCancel = () => {
+    dragRef.current = null;
+    setDrag(null);
   };
 
   // ----- computer players (offline) -------------------------------------------
@@ -613,7 +756,12 @@ function CallBreakScreen({ gameConfig, onBack, fullscreen }) {
   else if (trickBusy) phaseText = `${trickWinner?.name ?? "The winner"} takes the trick…`;
   else if (!ledSuit) phaseText = "Your lead — play any card.";
   else if (viewerHasLed) phaseText = `Follow suit: play a ${suitSymbol(ledSuit)} card.`;
-  else phaseText = `No ${suitSymbol(ledSuit)} — play any card. A ${suitSymbol(TRUMP)} can win the trick.`;
+  else if (viewer.cards.some((card) => card.suit === TRUMP)) {
+    phaseText = `No ${suitSymbol(ledSuit)} — you must play a spade ${suitSymbol(TRUMP)}.`;
+  } else phaseText = `No ${suitSymbol(ledSuit)} and no ${suitSymbol(TRUMP)} — play any card.`;
+  if (drag?.overTable && viewer) {
+    phaseText = canPlay && legalIds.has(drag.id) ? "Release to play this card." : "This card can't be played now.";
+  }
 
   const selectedCard = viewer?.cards.find((card) => card.id === selectedId) ?? null;
   const suggestedBid = viewer && bidding ? decideBotBid(viewer.cards) : null;
@@ -682,7 +830,15 @@ function CallBreakScreen({ gameConfig, onBack, fullscreen }) {
             </div>
 
             {/* The trick in the middle: each card lands in front of whoever played it. */}
-            <div className={`cb-trick ${sweepRel !== null ? `is-sweeping cb-sweep-${sweepRel}` : ""}`} aria-label="Cards in this trick">
+            <div
+              ref={trickRef}
+              className={[
+                "cb-trick",
+                sweepRel !== null ? `is-sweeping cb-sweep-${sweepRel}` : "",
+                drag?.overTable ? (canPlay && legalIds.has(drag.id) ? "is-drop-ok" : "is-drop-bad") : "",
+              ].join(" ")}
+              aria-label="Cards in this trick"
+            >
               {trickPlays.map((play) => {
                 const player = players.find((item) => item.id === play.playerId);
                 const rel = player ? relOf(player) : 0;
@@ -858,56 +1014,99 @@ function CallBreakScreen({ gameConfig, onBack, fullscreen }) {
 
         <div className="rt-hand-scroll">
           {bottomPlayer && (
-            <div className={`cb-hand ${dealing ? "is-dealing" : ""} ${canPlay ? "is-playable" : ""}`}>
-              {bottomPlayer.cards.map((card, index) => {
+            <div
+              ref={handRef}
+              className={`cb-hand ${dealing ? "is-dealing" : ""} ${canPlay ? "is-playable" : ""} ${drag ? "is-dragging" : ""}`}
+            >
+              {(viewer ? orderedHand : bottomPlayer.cards).map((card, index) => {
                 const legal = legalIds.has(card.id);
-                return viewer ? (
+                if (!viewer) {
+                  return (
+                    <span className="cb-hand-card" key={card.id ?? index} style={{ "--i": index }}>
+                      <PlayingCard faceDown />
+                    </span>
+                  );
+                }
+                const dragging = drag?.id === card.id;
+                // Gold marker where the dragged card will land.
+                const othersBefore = orderedHand.filter((item) => item.id !== drag?.id);
+                const markBefore = drag && !drag.overTable && !dragging && othersBefore[drag.dropIndex]?.id === card.id;
+                const markAfter =
+                  drag && !drag.overTable && !dragging && drag.dropIndex === othersBefore.length && othersBefore.at(-1)?.id === card.id;
+                return (
                   <button
                     type="button"
                     key={card.id}
-                    className={`cb-hand-card ${canPlay && !legal ? "is-illegal" : ""} ${canPlay && legal ? "is-legal" : ""} ${
-                      selectedId === card.id ? "is-selected" : ""
-                    }`}
+                    data-hand-id={card.id}
+                    className={[
+                      "cb-hand-card",
+                      canPlay && !legal ? "is-illegal" : "",
+                      canPlay && legal ? "is-legal" : "",
+                      selectedId === card.id ? "is-selected" : "",
+                      dragging ? "is-dragged" : "",
+                      markBefore ? "is-drop-before" : "",
+                      markAfter ? "is-drop-after" : "",
+                    ].join(" ")}
                     style={{ "--i": index }}
+                    onPointerDown={(event) => handlePointerDown(event, card)}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUp}
+                    onPointerCancel={handlePointerCancel}
                     onClick={() => handleCardClick(card)}
-                    onDoubleClick={() => submitCard(card.id)}
                     aria-label={`${cardLabel(card)}${canPlay && !legal ? " (can't play now)" : ""}`}
-                    disabled={!canPlay}
+                    aria-disabled={!canPlay}
+                    title="Drag to rearrange · drag onto the table or tap twice to play"
                   >
                     <PlayingCard card={card} selected={selectedId === card.id} />
                   </button>
-                ) : (
-                  <span className="cb-hand-card" key={card.id ?? index} style={{ "--i": index }}>
-                    <PlayingCard faceDown />
-                  </span>
                 );
               })}
             </div>
           )}
         </div>
 
-        {viewer && round.phase === "playing" && playing && (
+        {viewer && playing && viewer.cards.length > 0 && (
           <div className="rt-actions">
-            <div className="rt-actions-group">
-              <span className="cb-led-note">
-                {ledSuit ? `${suitSymbol(ledSuit)} led` : "New trick"} · Spades ♠ are trump
-              </span>
-            </div>
             <div className="rt-actions-group">
               <button
                 type="button"
-                className="rt-btn rt-btn-gold"
-                onClick={() => submitCard(selectedId)}
-                disabled={!canPlay || !selectedCard}
+                className="rt-btn rt-btn-soft"
+                onClick={handleAutoSort}
+                title="Sort by suit (♠ ♥ ♣ ♦), high to low"
               >
-                <Spade size={16} /> <span>{selectedCard ? `Play ${cardLabel(selectedCard)}` : "Tap a card to play"}</span>
+                <ListOrdered size={16} /> <span>Auto Sort</span>
               </button>
+              <span className="cb-led-note">
+                {round.phase === "playing" ? `${ledSuit ? `${suitSymbol(ledSuit)} led` : "New trick"} · ` : ""}
+                Drag cards to rearrange
+              </span>
             </div>
+            {round.phase === "playing" && (
+              <div className="rt-actions-group">
+                <button
+                  type="button"
+                  className="rt-btn rt-btn-gold"
+                  onClick={() => submitCard(selectedId)}
+                  disabled={!canPlay || !selectedCard}
+                >
+                  <Spade size={16} /> <span>{selectedCard ? `Play ${cardLabel(selectedCard)}` : "Tap or drag a card to play"}</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>
 
       {/* OVERLAYS ------------------------------------------------------------ */}
+      {drag && viewer && (
+        <div
+          className={`cb-drag-ghost ${drag.overTable ? "is-over-table" : ""}`}
+          style={{ left: drag.left, top: drag.top, width: drag.width }}
+          aria-hidden="true"
+        >
+          <PlayingCard card={viewer.cards.find((card) => card.id === drag.id)} />
+        </div>
+      )}
       {toast && (
         <div key={toast.id} className={`rt-toast tone-${toast.tone}`} role="status">
           {toast.text}

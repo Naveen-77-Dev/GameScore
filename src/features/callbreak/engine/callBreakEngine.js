@@ -5,7 +5,8 @@
 //
 //   4 players · 52 cards · 13 each · Spades are always trump · 5 rounds.
 //   Bidding: each player, in turn, calls 1–8 tricks (10 seconds; 1 if time runs out).
-//   Play: follow the suit led if you can; otherwise play any card (trumping is optional).
+//   Play: follow the suit led if you can; if not, you must play a spade if you
+//   have one; only with neither may you play any card.
 //   A trick goes to the highest spade, or else the highest card of the suit led.
 //   Score: tricks ≥ call → call + 0.1 per extra trick; tricks < call → −call.
 
@@ -187,15 +188,31 @@ export function placeBid(round, playerId, bid) {
 
 export const ledSuitOf = (trick) => trick?.plays?.[0]?.card.suit ?? null;
 
-// The cards this player may play now: any card when leading; otherwise a card of
-// the suit led if they hold one, else any card (they are not forced to trump).
+// The cards this player may play now:
+//   leading            → any card
+//   holds the suit led → a card of that suit
+//   void in that suit  → a spade (trump) if they hold one
+//   no spades either   → any card
 export function getLegalCards(round, playerId) {
   const player = round.players.find((item) => item.id === playerId);
   if (!player) return [];
   const led = ledSuitOf(round.trick);
   if (!led) return player.cards;
   const following = player.cards.filter((card) => card.suit === led);
-  return following.length ? following : player.cards;
+  if (following.length) return following;
+  const trumps = player.cards.filter((card) => card.suit === TRUMP);
+  return trumps.length ? trumps : player.cards;
+}
+
+// Why a card can't be played right now (for messages), or null if it can.
+export function illegalReason(round, playerId, cardId) {
+  if (isLegalCard(round, playerId, cardId)) return null;
+  const player = round.players.find((item) => item.id === playerId);
+  const led = ledSuitOf(round.trick);
+  if (player?.cards.some((card) => card.suit === led)) {
+    return `You must follow suit: play a ${suitSymbol(led)} card.`;
+  }
+  return `You have no ${suitSymbol(led)}, so you must play a spade ${suitSymbol(TRUMP)}.`;
 }
 
 export function isLegalCard(round, playerId, cardId) {
@@ -225,9 +242,8 @@ export function playCard(round, playerId, cardId) {
   const player = requireTurn(round, playerId, "playing");
   const card = player.cards.find((item) => item.id === cardId);
   if (!card) throw new Error("You don't have that card.");
-  if (!isLegalCard(round, playerId, cardId)) {
-    throw new Error(`You must follow suit: play a ${suitSymbol(ledSuitOf(round.trick))} card.`);
-  }
+  const reason = illegalReason(round, playerId, cardId);
+  if (reason) throw new Error(reason);
 
   const plays = [...round.trick.plays, { playerId, card }];
   let players = round.players.map((item) =>
