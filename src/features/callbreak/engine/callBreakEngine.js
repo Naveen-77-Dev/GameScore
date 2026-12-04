@@ -5,8 +5,11 @@
 //
 //   4 players · 52 cards · 13 each · Spades are always trump · 5 rounds.
 //   Bidding: each player, in turn, calls 1–8 tricks (10 seconds; 1 if time runs out).
-//   Play: follow the suit led if you can; if not, you must play a spade if you
-//   have one; only with neither may you play any card.
+//   Play: follow the suit led with a higher card than the best one played if you
+//   can (any card of the suit if you can't); with no card of that suit you must
+//   play a spade if you have one; only with neither may you play any card.
+//   The dealer is random for round 1, then passes clockwise; the player next to
+//   the dealer bids first and leads the first trick.
 //   A trick goes to the highest spade, or else the highest card of the suit led.
 //   Score: tricks ≥ call → call + 0.1 per extra trick; tricks < call → −call.
 
@@ -188,9 +191,20 @@ export function placeBid(round, playerId, bid) {
 
 export const ledSuitOf = (trick) => trick?.plays?.[0]?.card.suit ?? null;
 
+// The highest card of the suit led so far — the card a follower must beat —
+// or null once a spade has taken over the trick (then any card of the suit will do).
+export function cardToBeat(trick) {
+  const led = ledSuitOf(trick);
+  if (!led) return null;
+  const best = winningPlay(trick.plays).card;
+  return best.suit === led ? best : null;
+}
+
 // The cards this player may play now:
 //   leading            → any card
-//   holds the suit led → a card of that suit
+//   holds the suit led → a card of that suit HIGHER than the best one played,
+//                        if they have one; otherwise any card of that suit
+//                        (when a spade has already trumped the trick, any card of the suit)
 //   void in that suit  → a spade (trump) if they hold one
 //   no spades either   → any card
 export function getLegalCards(round, playerId) {
@@ -199,7 +213,11 @@ export function getLegalCards(round, playerId) {
   const led = ledSuitOf(round.trick);
   if (!led) return player.cards;
   const following = player.cards.filter((card) => card.suit === led);
-  if (following.length) return following;
+  if (following.length) {
+    const target = cardToBeat(round.trick);
+    const higher = target ? following.filter((card) => RANK_VALUE[card.rank] > RANK_VALUE[target.rank]) : [];
+    return higher.length ? higher : following;
+  }
   const trumps = player.cards.filter((card) => card.suit === TRUMP);
   return trumps.length ? trumps : player.cards;
 }
@@ -208,8 +226,13 @@ export function getLegalCards(round, playerId) {
 export function illegalReason(round, playerId, cardId) {
   if (isLegalCard(round, playerId, cardId)) return null;
   const player = round.players.find((item) => item.id === playerId);
+  const card = player?.cards.find((item) => item.id === cardId);
   const led = ledSuitOf(round.trick);
-  if (player?.cards.some((card) => card.suit === led)) {
+  if (player?.cards.some((item) => item.suit === led)) {
+    const target = cardToBeat(round.trick);
+    if (card?.suit === led && target) {
+      return `You have a higher ${suitSymbol(led)}: play a card above ${cardLabel(target)}.`;
+    }
     return `You must follow suit: play a ${suitSymbol(led)} card.`;
   }
   return `You have no ${suitSymbol(led)}, so you must play a spade ${suitSymbol(TRUMP)}.`;

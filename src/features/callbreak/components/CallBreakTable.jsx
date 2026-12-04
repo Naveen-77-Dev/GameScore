@@ -31,6 +31,8 @@ import {
   illegalReason,
   sortHand,
   ledSuitOf,
+  cardToBeat,
+  RANK_VALUE,
   winningPlay,
   getStanding,
   cardLabel,
@@ -755,7 +757,16 @@ function CallBreakScreen({ gameConfig, onBack, fullscreen }) {
   else if (!isMyTurn) phaseText = currentIsBot ? `${current?.name} is thinking…` : `${current?.name}'s turn`;
   else if (trickBusy) phaseText = `${trickWinner?.name ?? "The winner"} takes the trick…`;
   else if (!ledSuit) phaseText = "Your lead — play any card.";
-  else if (viewerHasLed) phaseText = `Follow suit: play a ${suitSymbol(ledSuit)} card.`;
+  else if (viewerHasLed) {
+    const target = cardToBeat(round.trick);
+    const suitCards = viewer.cards.filter((card) => card.suit === ledSuit);
+    const canBeat = target && suitCards.some((card) => RANK_VALUE[card.rank] > RANK_VALUE[target.rank]);
+    phaseText = !target
+      ? `Follow suit: play any ${suitSymbol(ledSuit)} card (the trick has been trumped).`
+      : canBeat
+        ? `Play a ${suitSymbol(ledSuit)} higher than ${cardLabel(target)}.`
+        : `No ${suitSymbol(ledSuit)} higher than ${cardLabel(target)} — play any ${suitSymbol(ledSuit)} card.`;
+  }
   else if (viewer.cards.some((card) => card.suit === TRUMP)) {
     phaseText = `No ${suitSymbol(ledSuit)} — you must play a spade ${suitSymbol(TRUMP)}.`;
   } else phaseText = `No ${suitSymbol(ledSuit)} and no ${suitSymbol(TRUMP)} — play any card.`;

@@ -1,4 +1,5 @@
 
+// The first dealer of a match is chosen at random.
 export function selectFirstDealer(playerCount) {
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 6) {
     throw new Error("Player count must be between 2 and 6.");
@@ -24,7 +25,8 @@ export function getNextDealerIndex(previousDealerIndex, playerCount) {
     throw new Error("Invalid previous dealer index.");
   }
 
-  return (previousDealerIndex - 1 + playerCount) % playerCount;
+  // The deal passes clockwise: to the next seat in turn order.
+  return (previousDealerIndex + 1) % playerCount;
 }
 
 export function getFirstTurnIndex(dealerIndex, playerCount) {
@@ -36,7 +38,8 @@ export function getFirstTurnIndex(dealerIndex, playerCount) {
     throw new Error("Invalid dealer index.");
   }
 
-  return (dealerIndex - 1 + playerCount) % playerCount;
+  // The player next to the dealer (clockwise, the direction turns go) starts.
+  return (dealerIndex + 1) % playerCount;
 }
 
 export function getNextActivePlayerIndex(players, currentIndex) {

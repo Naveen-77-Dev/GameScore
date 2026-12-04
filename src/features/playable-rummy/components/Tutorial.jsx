@@ -27,7 +27,7 @@ export const rummyLessons = [
       'The complete deck contains 108 cards.',
       'Every player receives 13 cards.',
       'The remaining cards form the closed drawing stack, and discarded cards form the open pile.',
-      'The first dealer is selected randomly. The dealer position rotates to the player on the right.'
+      'The first dealer is selected randomly. Each round the deal passes clockwise to the next player.'
     ]
   },
   {
@@ -38,7 +38,7 @@ export const rummyLessons = [
       'Arrange your cards into possible sequences and sets.',
       'Discard one card to finish your turn.',
       'Maintain 13 cards in your hand at the end of your turn.',
-      'The first turn belongs to the player on the dealer’s right.'
+      'The player next to the dealer (clockwise) takes the first turn, and turns continue clockwise.'
     ]
   },
   {

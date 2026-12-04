@@ -818,9 +818,19 @@ function RummyTableScreen({ gameConfig, onBack, fullscreen }) {
     const previous = round;
     const remaining = previous.players.filter((player) => player.score < previous.scoreLimit);
     const names = config.players.map((seat) => seat.name).filter((name) => remaining.some((p) => p.name === name));
-    const dealerName = previous.players[previous.dealerIndex]?.name;
-    let dealerIndex = names.indexOf(dealerName);
-    if (dealerIndex === -1) dealerIndex = 0;
+    // The deal passes clockwise to the next player still in the match
+    // (buildRound moves it one seat on from previousDealerIndex).
+    const seatNames = config.players.map((seat) => seat.name);
+    const oldSeat = seatNames.indexOf(previous.players[previous.dealerIndex]?.name);
+    let nextDealer = names[0];
+    for (let step = 1; step <= seatNames.length; step++) {
+      const candidate = seatNames[(oldSeat + step) % seatNames.length];
+      if (names.includes(candidate)) {
+        nextDealer = candidate;
+        break;
+      }
+    }
+    const dealerIndex = (names.indexOf(nextDealer) - 1 + names.length) % names.length;
 
     try {
       const next = buildRound({

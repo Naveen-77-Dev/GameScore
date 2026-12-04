@@ -29,7 +29,7 @@ export const callBreakLessons = [
     title: "Bidding (the Call)",
     subtitle: "Say how many tricks you will win",
     points: [
-      `After the deal, each player in turn bids how many tricks they expect to win: ${MIN_BID} to ${MAX_BID}.`,
+      `After the deal, starting with the player next to the dealer, each player in turn bids how many tricks they expect to win: ${MIN_BID} to ${MAX_BID}.`,
       `You have ${BID_SECONDS} seconds to choose. If time runs out, a bid of ${MIN_BID} is placed for you.`,
       "Bids cannot be changed once submitted.",
       "The bids do not need to add up to 13.",
@@ -40,9 +40,12 @@ export const callBreakLessons = [
     title: "Playing a Trick",
     subtitle: "One card each, four cards per trick",
     points: [
-      "The player after the dealer leads the first trick with any card.",
-      "Each player plays exactly one card per trick, in turn.",
+      "The first dealer is chosen at random; each new round the deal passes clockwise to the next player.",
+      "The player next to the dealer (clockwise) bids first and leads the first trick with any card.",
+      "Each player plays exactly one card per trick, in turn, clockwise.",
       "You must follow the suit led if you have a card of that suit.",
+      "When following suit you must play a HIGHER card than the highest of that suit already played, if you have one. If you have no higher card, play any card of that suit.",
+      "If a spade has already been played on a non-spade trick, any card of the suit led is fine.",
       "If you have no card of the suit led, you must play a spade (♠) if you have one.",
       "Only if you have neither the suit led nor any spade may you play a card of any other suit.",
     ],

@@ -39,9 +39,18 @@ export function buildNextRound(previous, seatNames) {
     previous.players.filter((player) => player.score < previous.scoreLimit).map((player) => player.name)
   );
   const names = seatNames.filter((name) => remaining.has(name));
-  const dealerName = previous.players[previous.dealerIndex]?.name;
-  let dealerIndex = names.indexOf(dealerName);
-  if (dealerIndex === -1) dealerIndex = 0;
+  // The deal passes clockwise to the next player still in the match
+  // (buildRound moves it one seat on from previousDealerIndex).
+  const oldSeat = seatNames.indexOf(previous.players[previous.dealerIndex]?.name);
+  let nextDealer = names[0];
+  for (let step = 1; step <= seatNames.length; step++) {
+    const candidate = seatNames[(oldSeat + step) % seatNames.length];
+    if (names.includes(candidate)) {
+      nextDealer = candidate;
+      break;
+    }
+  }
+  const dealerIndex = (names.indexOf(nextDealer) - 1 + names.length) % names.length;
 
   return buildRound({
     names,
